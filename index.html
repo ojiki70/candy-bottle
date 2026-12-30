@@ -1436,6 +1436,7 @@
                 <button id="modal-cancel" class="btn-secondary" style="flex:1;" type="button">やめる</button>
                 <button id="modal-confirm" class="btn-danger" type="button">新しいボトルへ</button>
             </div>
+            <button id="modal-reset-all" class="btn-link-subtle" style="margin-top:10px;" type="button">ボトル本数と達成数もリセットしてやり直す</button>
         </div>
     </div>
 
@@ -1881,6 +1882,7 @@
             const confirmModal = document.getElementById('confirm-modal');
             const modalCancel = document.getElementById('modal-cancel');
             const modalConfirm = document.getElementById('modal-confirm');
+            const modalResetAll = document.getElementById('modal-reset-all');
 
             // ==========================================
             // 紙吹雪パーティクル
@@ -3543,6 +3545,17 @@
                     archiveCount++;
                 }
                 bottleCount++;
+                bottleCandies = [];
+                celebratedCurrentBottle = false;
+                tasks = buildTasksFromDefaults(defaultTasks);
+                saveState();
+                switchTab('active');
+                confirmModal.classList.remove('open');
+                sfx.playAdd();
+            });
+            modalResetAll.addEventListener('click', () => {
+                bottleCount = 1;
+                archiveCount = 0;
                 bottleCandies = [];
                 celebratedCurrentBottle = false;
                 tasks = buildTasksFromDefaults(defaultTasks);
