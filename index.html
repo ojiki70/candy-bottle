@@ -1,0 +1,3512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>キャンディボトル</title>
+    <style>
+        :root {
+            --bg-cream: #fff9f2;
+            --bg-pink: #fff0f5;
+            --bg-sky: #eef7ff;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --text-main: #58463e;
+            --text-sub: #957466;
+            --accent-pink: #f48fb1;
+            --accent-rose: #e35d89;
+            --border-soft: #f3d9e2;
+            --font-sans: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-sans);
+            color: var(--text-main);
+            background: linear-gradient(155deg, var(--bg-pink) 0%, var(--bg-cream) 50%, var(--bg-sky) 100%);
+            touch-action: manipulation;
+        }
+
+        /* スマホ縦画面フィット（max-width: 390px / 100dvh） */
+        .app-shell {
+            width: 100%;
+            max-width: 390px;
+            height: 100dvh;
+            max-height: 100dvh;
+            margin: 0 auto;
+            padding: env(safe-area-inset-top, 4px) 6px 0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: rgba(255, 255, 255, 0.48);
+            box-shadow: 0 0 32px rgba(227, 93, 137, 0.14);
+            overflow: hidden;
+        }
+
+        @media (min-width: 500px) {
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 8px 0;
+            }
+            .app-shell {
+                height: min(100dvh - 16px, 760px);
+                border-radius: 26px;
+                border: 2px solid rgba(255, 255, 255, 0.92);
+            }
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+        }
+        button:active {
+            transform: scale(0.94);
+        }
+
+        input[type="text"],
+        textarea {
+            font-size: 16px !important;
+            touch-action: manipulation;
+            font-family: inherit;
+        }
+
+        /* ヘッダー（装飾絵文字なし） */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 6px 4px;
+            flex-shrink: 0;
+            z-index: 5;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+        .brand-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #ffc4d6, #ffe8b6);
+            border: 1.5px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(244, 143, 177, 0.25);
+        }
+        .brand-title {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 800;
+            color: #604339;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .bottle-badge {
+            font-size: 9px;
+            font-weight: 800;
+            background: #fff;
+            color: var(--accent-rose);
+            padding: 1px 6px;
+            border-radius: 999px;
+            border: 1px solid var(--border-soft);
+        }
+        .brand-sub {
+            margin: 1px 0 0;
+            font-size: 9.5px;
+            color: var(--text-sub);
+            font-weight: 700;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--border-soft);
+            color: var(--accent-rose);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 5px rgba(227, 93, 137, 0.14);
+        }
+        .icon-btn.muted {
+            opacity: 0.45;
+            color: var(--text-sub);
+        }
+        .icon-btn.subtle {
+            color: #8f6e60;
+        }
+
+        /* ガラスボトルエリア */
+        .bottle-section {
+            position: relative;
+            width: 100%;
+            height: 31%;
+            min-height: 174px;
+            max-height: 224px;
+            padding: 0 4px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            z-index: 5;
+        }
+        .gauge-row {
+            position: relative;
+            z-index: 4;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            padding: 0 2px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 999px;
+            padding: 1.5px;
+            border: 1px solid var(--border-soft);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ffadc6 0%, #ffe29a 52%, #9ad9ff 100%);
+            transition: width 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+        .score-pill {
+            display: flex;
+            align-items: baseline;
+            gap: 3px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-soft);
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-sub);
+            white-space: nowrap;
+        }
+        .score-pill .pt-now {
+            font-size: 15px;
+            color: var(--accent-rose);
+        }
+        .almost-badge {
+            display: none;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #d64f7b;
+            background: #fff0f5;
+            border: 1px solid #f7c6d7;
+            padding: 2px 9px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(227, 93, 137, 0.14);
+            animation: almostBounce 1.6s ease-in-out infinite;
+        }
+        .almost-badge.show {
+            display: inline-block;
+        }
+        @keyframes almostBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 124px;
+            margin-top: -32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: none;
+        }
+        .full-aura {
+            position: absolute;
+            width: 196px;
+            height: 196px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 224, 240, 0.9) 0%, rgba(255, 246, 188, 0.55) 45%, rgba(186, 230, 253, 0) 72%);
+            animation: auraPulse 2s ease-in-out infinite;
+            pointer-events: none;
+            display: none;
+        }
+        .full-aura.active {
+            display: block;
+        }
+        @keyframes auraPulse {
+            0%, 100% { opacity: 0.55; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        #candy-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: relative;
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        /* キャンディ詳細ツールチップ */
+        .candy-tooltip {
+            position: absolute;
+            z-index: 15;
+            background: rgba(88, 70, 62, 0.94);
+            color: #fff;
+            padding: 7px 11px;
+            border-radius: 12px;
+            font-size: 11px;
+            max-width: 195px;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 6px 16px rgba(88, 70, 62, 0.25);
+        }
+        .candy-tooltip.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .tooltip-head {
+            font-size: 10px;
+            color: #ffd1dc;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+        .tooltip-body {
+            margin: 0;
+            line-height: 1.35;
+            word-break: break-word;
+            font-weight: 700;
+        }
+
+        .bottle-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 4px;
+        }
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            border: 1px solid #f0cfd9;
+            background: #fff;
+            color: #604339;
+            box-shadow: 0 2px 7px rgba(227, 93, 137, 0.14);
+        }
+        .celebrate-open-btn {
+            display: none;
+            background: linear-gradient(135deg, #ff8fb1, #e35d89);
+            border-color: transparent;
+            color: #fff;
+        }
+        .celebrate-open-btn.show {
+            display: inline-flex;
+            margin-top: 2px;
+        }
+
+        /* 下部パネル（タスクリスト） */
+        .task-panel {
+            flex: 1;
+            min-height: 0;
+            background: rgba(255, 255, 255, 0.9);
+            border-top: 2px solid #fff;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 20px rgba(227, 93, 137, 0.12);
+            padding: 8px 9px 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 5;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            background: #fff2e8;
+            padding: 3px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 5px 6px;
+            border-radius: 9px;
+            background: transparent;
+            color: #8c6d62;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .tab-btn.active {
+            background: #fff;
+            color: #d64f7b;
+            box-shadow: 0 1px 5px rgba(227, 93, 137, 0.2);
+        }
+        .tab-count {
+            background: #fff0f5;
+            color: var(--accent-rose);
+            font-size: 9.5px;
+            padding: 1px 5px;
+            border-radius: 999px;
+        }
+
+        /* 未完了タスク合計サマリーバー */
+        .pending-summary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+            gap: 4px;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+            background: #fff6fa;
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #78584e;
+            flex-shrink: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .pending-summary.empty {
+            justify-content: center;
+            color: #ab8b7e;
+            background: #fffaf5;
+        }
+        .pending-summary-line {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 2px;
+            white-space: nowrap;
+        }
+        .pending-summary-num {
+            font-size: 12px;
+            font-weight: 800;
+            color: #d64f7b;
+            line-height: 1;
+        }
+        .pending-summary-highlight {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 1px;
+            background: #ffe3ee;
+            color: #d64f7b;
+            padding: 1px 5px;
+            border-radius: 6px;
+            margin: 0 2px;
+            font-size: 10px;
+        }
+        .pending-summary-highlight .pending-summary-num {
+            font-size: 12.5px;
+        }
+        .pending-summary.empty {
+            align-items: center;
+            color: #ab8b7e;
+            background: #fffaf5;
+        }
+        .pending-summary-sub {
+            font-size: 9.5px;
+            color: #8f6e60;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .pending-summary-main {
+            font-size: 11px;
+            color: var(--accent-rose);
+            white-space: nowrap;
+        }
+        .pending-summary-highlight {
+            display: inline-block;
+            background: #ffe3ee;
+            color: #d64f7b;
+            padding: 0 5px;
+            border-radius: 6px;
+            margin: 0 1px;
+            font-size: 11.5px;
+        }
+        .pending-summary.empty {
+            justify-content: center;
+            color: #ab8b7e;
+            background: #fffaf5;
+        }
+        .pending-summary-main {
+            color: var(--accent-rose);
+            white-space: nowrap;
+        }
+        .pending-summary-sub {
+            font-size: 9.5px;
+            color: #8f6e60;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .task-list {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 2px;
+            padding-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+        }
+        .task-list.is-dragging {
+            overflow-y: hidden;
+            touch-action: none;
+        }
+        .task-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .task-list::-webkit-scrollbar-thumb {
+            background: #f0c2ce;
+            border-radius: 99px;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #a8887b;
+            padding: 10px;
+        }
+        .empty-state.show {
+            display: flex;
+        }
+        .empty-title {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .empty-sub {
+            margin: 3px 0 0;
+            font-size: 10px;
+            opacity: 0.85;
+        }
+
+        /* タスクカード */
+        .task-card {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 8px;
+            background: #fffbf7;
+            border: 1.5px solid #f2e0d7;
+            border-radius: 13px;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+        .task-card.dragging {
+            z-index: 20;
+            background: #fff;
+            border-color: var(--accent-rose);
+            box-shadow: 0 12px 26px rgba(227, 93, 137, 0.28);
+            transition: box-shadow 0.14s ease, border-color 0.14s ease;
+            opacity: 0.97;
+            will-change: transform;
+        }
+        .task-card.completing {
+            animation: popOut 0.32s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes popOut {
+            0% { transform: scale(1); opacity: 1; }
+            45% { transform: scale(1.02); background: #fff0f6; }
+            100% { transform: scale(0.88) translateY(-10px); opacity: 0; }
+        }
+        .check-btn {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-pink);
+            background: #fff0f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .done-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffe6ef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 13px;
+        }
+        .task-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .task-content.editable {
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 2px 4px;
+            margin: -2px -4px;
+        }
+        .task-content.editable:active {
+            background: rgba(244, 143, 177, 0.14);
+        }
+        .task-title {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+            word-break: break-word;
+            line-height: 1.25;
+        }
+        .task-title.done {
+            color: #a68b7e;
+            text-decoration: line-through;
+            font-weight: 700;
+        }
+        .task-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 2px;
+            font-size: 9.5px;
+            font-weight: 800;
+            color: var(--accent-rose);
+            background: #fff0f5;
+            border: 1px solid #ffd6e5;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+        .undo-btn {
+            padding: 4px 8px;
+            border-radius: 9px;
+            background: #fff;
+            border: 1.5px solid #f0cfd9;
+            color: var(--accent-rose);
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .del-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: transparent;
+            color: #bda093;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* 下部アクション行（Safari下部バー対策で余裕をもって上に配置） */
+        .bottom-actions {
+            display: flex;
+            gap: 6px;
+            padding: 8px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+            flex-shrink: 0;
+        }
+        .open-template-btn {
+            padding: 10px 11px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1.5px solid #edd0d9;
+            color: #6b4e43;
+            font-size: 11.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .open-drawer-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #ff8fb1 0%, #f07ea4 55%, #f6c478 100%);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 3px 10px rgba(227, 93, 137, 0.3);
+        }
+
+        /* 上部固定タスク追加／編集ドロワー（キーボード閉じ防止設計） */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: rgba(88, 70, 62, 0.36);
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .drawer-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 390px;
+            background: linear-gradient(180deg, #ffffff 0%, #fff6f9 100%);
+            border-bottom: 2px solid #f5cad8;
+            border-radius: 0 0 22px 22px;
+            padding: calc(env(safe-area-inset-top, 6px) + 8px) 12px 12px;
+            box-shadow: 0 12px 32px rgba(88, 70, 62, 0.22);
+            transform: translateY(-104%);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 41;
+        }
+        .drawer-backdrop.open .drawer-panel {
+            transform: translateY(0);
+        }
+        .drawer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 9px;
+        }
+        .drawer-title {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #604339;
+        }
+        .close-drawer-btn {
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid var(--border-soft);
+            color: #8c6d62;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .input-row {
+            display: flex;
+            gap: 7px;
+            margin-bottom: 9px;
+        }
+        .task-input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 2px solid #f5cad8;
+            background: #fff;
+            color: var(--text-main);
+            outline: none;
+        }
+        .task-input:focus {
+            border-color: var(--accent-rose);
+        }
+        .submit-task-btn {
+            padding: 0 15px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff8fb1, #e35d89);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .points-box {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 9px 11px;
+            margin-bottom: 9px;
+        }
+        .points-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+        .points-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #78584e;
+            line-height: 1.2;
+        }
+        .candy-preview-text {
+            display: block;
+            font-size: 11px;
+            color: var(--accent-rose);
+            margin-top: 2px;
+        }
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #fff4f7;
+            border: 1px solid #f5cad8;
+            border-radius: 999px;
+            padding: 3px 5px;
+        }
+        .step-btn {
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid #f5cad8;
+            color: var(--accent-rose);
+            font-size: 10.5px;
+            font-weight: 800;
+        }
+        .step-value {
+            min-width: 24px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--accent-rose);
+        }
+        .chip-row {
+            display: flex;
+            gap: 5px;
+        }
+        .pt-chip {
+            flex: 1;
+            padding: 6px 2px;
+            border-radius: 10px;
+            background: #fffaf5;
+            border: 1px solid #f0d2dc;
+            color: #78584e;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .pt-chip.active {
+            background: linear-gradient(135deg, #ff9ebb, #e86c96);
+            border-color: #e35d89;
+            color: #fff;
+        }
+
+        .candy-picker-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .candy-picker-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .candy-picker-label {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--text-sub);
+        }
+        .candy-selected-badge {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--accent-rose);
+            background: #fff;
+            border: 1px solid #f0d2dc;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+        .candy-options-grid {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+        }
+        .candy-opt-btn {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 2px 5px;
+            border-radius: 11px;
+            background: #fffaf5;
+            border: 1.5px solid #f0d2dc;
+            color: #78584e;
+            font-size: 8.5px;
+            font-weight: 800;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .candy-opt-btn.active {
+            background: #fff0f5;
+            border-color: var(--accent-rose);
+            color: var(--accent-rose);
+            box-shadow: 0 0 0 1.5px rgba(227, 93, 137, 0.2);
+        }
+        /* 種類ごとの固定カラー・アクセント */
+        .candy-opt-btn[data-type-index="0"].active { background: #FAF1F3; border-color: #CBB1B7; color: #7C6168; box-shadow: 0 0 0 1.5px rgba(203, 177, 183, 0.3); }
+        .candy-opt-btn[data-type-index="1"].active { background: #FFF0DF; border-color: #E6A975; color: #A6652E; box-shadow: 0 0 0 1.5px rgba(230, 169, 117, 0.3); }
+        .candy-opt-btn[data-type-index="2"].active { background: #fff0f6; border-color: #e57da3; color: #b3426d; box-shadow: 0 0 0 1.5px rgba(229, 125, 163, 0.28); }
+        .candy-opt-btn[data-type-index="3"].active { background: #fef9e6; border-color: #e5bc4e; color: #9c7412; box-shadow: 0 0 0 1.5px rgba(229, 188, 78, 0.28); }
+        .candy-opt-btn[data-type-index="4"].active { background: #ecfbf5; border-color: #6bc4a2; color: #2f7a5d; box-shadow: 0 0 0 1.5px rgba(107, 196, 162, 0.28); }
+
+        .candy-mini-icon {
+            font-size: 16px;
+            line-height: 1;
+        }
+        .candy-opt-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* 紙吹雪 Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* 共通モーダル */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(88, 70, 62, 0.42);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-card {
+            width: 100%;
+            max-width: 350px;
+            max-height: 86dvh;
+            background: linear-gradient(180deg, #fff 0%, #fff7fa 100%);
+            border: 2px solid #f5cad8;
+            border-radius: 24px;
+            padding: 18px 15px 15px;
+            text-align: center;
+            box-shadow: 0 14px 36px rgba(88, 70, 62, 0.25);
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-title {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #604339;
+        }
+        .modal-text {
+            margin: 0 0 14px;
+            font-size: 11.5px;
+            line-height: 1.55;
+            color: #8c6d62;
+            font-weight: 700;
+        }
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .modal-actions-row {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 11px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #ff8fb1, #f6c478);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+        .btn-secondary {
+            width: 100%;
+            padding: 10px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1.5px solid #edd0d9;
+            color: #6b4e43;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .btn-danger {
+            flex: 1;
+            padding: 10px;
+            border-radius: 14px;
+            background: #e35d89;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        /* バックアップモーダル */
+        .backup-textarea {
+            width: 100%;
+            min-height: 108px;
+            padding: 9px 10px;
+            border-radius: 12px;
+            border: 1.5px solid #f0cfd9;
+            background: #fff;
+            color: var(--text-main);
+            resize: none;
+            outline: none;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+        .backup-textarea:focus {
+            border-color: var(--accent-rose);
+        }
+        .backup-status {
+            min-height: 16px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent-rose);
+            margin-bottom: 8px;
+        }
+
+        /* テンプレート管理モーダル */
+        .template-card {
+            text-align: left;
+            max-width: 365px;
+            padding: 14px 12px;
+        }
+        .template-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .template-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 46dvh;
+            padding-right: 2px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .template-list.is-dragging {
+            overflow-y: hidden;
+            touch-action: none;
+        }
+        .tpl-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 8px;
+            background: #fff;
+            border: 1.5px solid #f0d8e0;
+            border-radius: 12px;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+        .tpl-item.dragging {
+            z-index: 20;
+            border-color: var(--accent-rose);
+            box-shadow: 0 12px 26px rgba(227, 93, 137, 0.28);
+            transition: box-shadow 0.14s ease, border-color 0.14s ease;
+            opacity: 0.97;
+            will-change: transform;
+        }
+        .tpl-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 8px;
+            background: #fff;
+            border: 1.5px solid #f0d8e0;
+            border-radius: 12px;
+        }
+        .tpl-use-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            background: transparent;
+            text-align: left;
+            padding: 0;
+        }
+        .tpl-emoji {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff0f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .tpl-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .tpl-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tpl-meta {
+            font-size: 9.5px;
+            font-weight: 700;
+            color: var(--accent-rose);
+        }
+        .tpl-action-btn {
+            padding: 4px 7px;
+            border-radius: 8px;
+            background: #fff6fa;
+            border: 1px solid #f0d2dc;
+            color: #78584e;
+            font-size: 10px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .tpl-del-btn {
+            padding: 4px 6px;
+            border-radius: 8px;
+            background: transparent;
+            color: #bda093;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .tpl-form {
+            background: #fff;
+            border: 1px solid #f0d2dc;
+            border-radius: 14px;
+            padding: 9px;
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 8px;
+        }
+        .tpl-form.open {
+            display: flex;
+        }
+        .tpl-form-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .tpl-form-input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1.5px solid #f5cad8;
+            outline: none;
+        }
+        .tpl-form-input:focus {
+            border-color: var(--accent-rose);
+        }
+        .tpl-select {
+            padding: 6px 8px;
+            border-radius: 10px;
+            border: 1.5px solid #f5cad8;
+            background: #fff;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- ヘッダー（装飾絵文字なし） -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8" fill="#F7A8C4" stroke="#E06C92" stroke-width="2"/>
+                        <ellipse cx="9.2" cy="9" rx="2.4" ry="1.2" transform="rotate(-30 9.2 9)" fill="rgba(255,255,255,0.85)"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">
+                        キャンディボトル
+                        <span id="bottle-number-badge" class="bottle-badge">1本目</span>
+                    </h1>
+                    <p class="brand-sub">満タン達成: <span id="archive-count">0</span>回</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="backup-btn" class="icon-btn subtle" type="button" title="バックアップ・復元" aria-label="バックアップ・復元">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                </button>
+                <button id="sound-toggle" class="icon-btn" type="button" title="効果音 ON/OFF" aria-label="効果音切替">
+                    <svg id="sound-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                </button>
+                <button id="clear-bottle-btn" class="icon-btn subtle" type="button" title="ボトルを空にする" aria-label="ボトルを空にする">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4h6v2"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 上部：ガラスボトル＆ゲージ -->
+        <section class="bottle-section">
+            <div class="gauge-row">
+                <div class="progress-track">
+                    <div id="bottle-progress" class="progress-fill"></div>
+                </div>
+                <div class="score-pill">
+                    <span id="bottle-points" class="pt-now">0</span>
+                    <span>/ 100pt</span>
+                    <span style="color:#e35d89;">(<span id="bottle-count">0</span>/20個)</span>
+                </div>
+                <span id="almost-badge" class="almost-badge">あと少し！</span>
+            </div>
+
+            <div id="canvas-wrapper" class="canvas-wrapper">
+                <div id="full-aura" class="full-aura"></div>
+                <canvas id="candy-canvas"></canvas>
+                <div id="candy-tooltip" class="candy-tooltip">
+                    <div id="tooltip-meta" class="tooltip-head">5pt</div>
+                    <p id="tooltip-text" class="tooltip-body"></p>
+                </div>
+            </div>
+
+            <div class="bottle-buttons">
+                <button id="view-celebrate-btn" class="pill-btn celebrate-open-btn" type="button">お祝いを見る</button>
+            </div>
+        </section>
+
+        <!-- 下部：タスクリスト -->
+        <section class="task-panel">
+            <div class="tab-bar">
+                <button id="tab-active" class="tab-btn active" type="button">
+                    <span>未完了</span>
+                    <span id="active-count" class="tab-count">0</span>
+                </button>
+                <button id="tab-done" class="tab-btn" type="button">
+                    <span>達成済み</span>
+                    <span id="done-count" class="tab-count">0</span>
+                </button>
+            </div>
+
+            <div id="pending-summary" class="pending-summary empty">
+                <span>未完了のタスクはありません</span>
+            </div>
+
+            <div id="task-list" class="task-list"></div>
+
+            <div id="empty-state" class="empty-state">
+                <p id="empty-message" class="empty-title">未完了のタスクはありません</p>
+                <p class="empty-sub">下のボタンやテンプレートから追加しよう</p>
+            </div>
+
+            <div class="bottom-actions">
+                <button id="open-template-btn" class="open-template-btn" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                        <line x1="8" y1="9" x2="16" y2="9"></line>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="12" y2="17"></line>
+                    </svg>
+                    <span>テンプレート</span>
+                </button>
+                <button id="open-add-drawer-btn" class="open-drawer-btn" type="button">
+                    <span style="font-size:17px;line-height:1;">＋</span>
+                    <span>タスクを追加</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 上部固定タスク追加／編集ドロワー（キーボード閉じ防止設計） -->
+    <div id="add-drawer-backdrop" class="drawer-backdrop">
+        <div id="add-drawer-panel" class="drawer-panel">
+            <div class="drawer-head">
+                <h2 id="drawer-title-text" class="drawer-title">あたらしいタスクを追加</h2>
+                <button id="close-add-drawer-btn" class="close-drawer-btn" type="button">完了・閉じる</button>
+            </div>
+
+            <div class="input-row">
+                <input
+                    id="task-input"
+                    class="task-input"
+                    type="text"
+                    placeholder="タスクを入力（例：ストレッチ）"
+                    maxlength="50"
+                    enterkeyhint="done"
+                >
+                <button id="add-task-btn" class="submit-task-btn keep-focus" type="button">追加する</button>
+            </div>
+
+            <div class="points-box">
+                <div class="points-top">
+                    <div class="points-label">
+                        ご褒美の点数（5〜50pt）
+                        <span id="points-preview" class="candy-preview-text">→ 🍬 1個</span>
+                    </div>
+                    <div class="stepper">
+                        <button id="qty-minus" class="step-btn keep-focus" type="button">−5pt</button>
+                        <span id="qty-value" class="step-value">5</span>
+                        <span style="font-size:10px;font-weight:800;color:#957466;">pt</span>
+                        <button id="qty-plus" class="step-btn keep-focus" type="button">＋5pt</button>
+                    </div>
+                </div>
+                <div class="chip-row">
+                    <button type="button" data-points="5" class="pt-chip keep-focus active">5pt</button>
+                    <button type="button" data-points="10" class="pt-chip keep-focus">10pt</button>
+                    <button type="button" data-points="15" class="pt-chip keep-focus">15pt</button>
+                    <button type="button" data-points="20" class="pt-chip keep-focus">20pt</button>
+                    <button type="button" data-points="30" class="pt-chip keep-focus">30pt</button>
+                </div>
+            </div>
+
+            <div class="candy-picker-row">
+                <div class="candy-picker-head">
+                    <span class="candy-picker-label">つぎのキャンディ（タップで選択）</span>
+                    <span id="next-candy-selected" class="candy-selected-badge">ランダム</span>
+                </div>
+                <div class="candy-options-grid">
+                    <button type="button" data-type-index="-1" class="candy-opt-btn keep-focus active">
+                        <span class="candy-mini-icon">🎲</span>
+                        <span class="candy-opt-name">ランダム</span>
+                    </button>
+                    <button type="button" data-type-index="0" class="candy-opt-btn keep-focus">
+                        <span class="candy-mini-icon">🌕</span>
+                        <span class="candy-opt-name">まる飴</span>
+                    </button>
+                    <button type="button" data-type-index="1" class="candy-opt-btn keep-focus">
+                        <span class="candy-mini-icon">🍬</span>
+                        <span class="candy-opt-name">ドロップ</span>
+                    </button>
+                    <button type="button" data-type-index="2" class="candy-opt-btn keep-focus">
+                        <span class="candy-mini-icon">🩷</span>
+                        <span class="candy-opt-name">ハート飴</span>
+                    </button>
+                    <button type="button" data-type-index="3" class="candy-opt-btn keep-focus">
+                        <span class="candy-mini-icon">⭐</span>
+                        <span class="candy-opt-name">スター飴</span>
+                    </button>
+                    <button type="button" data-type-index="4" class="candy-opt-btn keep-focus">
+                        <span class="candy-mini-icon">🍭</span>
+                        <span class="candy-opt-name">マーブル</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- バックアップ・復元モーダル -->
+    <div id="backup-modal" class="modal-backdrop">
+        <div class="modal-card" style="text-align:left;">
+            <div class="template-head">
+                <h2 class="modal-title" style="margin:0;">バックアップ・復元</h2>
+                <button id="close-backup-btn" class="close-drawer-btn" type="button">閉じる</button>
+            </div>
+            <p class="modal-text" style="text-align:left;margin-bottom:8px;">
+                キャンディボトルのデータをブラウザに二重保存（localStorage・Cookie）しています。万が一リセットされたとき用に、メモ帳などへコピーしておくと安心です。
+            </p>
+            <textarea id="backup-textarea" class="backup-textarea" placeholder="ここにバックアップデータを貼り付けて「復元する」を押してください"></textarea>
+            <div id="backup-status" class="backup-status"></div>
+            <div class="modal-actions-row">
+                <button id="copy-backup-btn" class="btn-secondary" style="flex:1;" type="button">コピー</button>
+                <button id="restore-backup-btn" class="btn-primary" style="flex:1;" type="button">復元する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- テンプレート管理モーダル -->
+    <div id="template-modal" class="modal-backdrop">
+        <div class="modal-card template-card">
+            <div class="template-head">
+                <h2 class="modal-title" style="margin:0;">テンプレート</h2>
+                <button id="close-template-btn" class="close-drawer-btn" type="button">閉じる</button>
+            </div>
+            <p style="margin:0 0 8px;font-size:10.5px;color:#8c6d62;font-weight:700;">
+                タップすると未完了リストに追加されます。
+            </p>
+
+            <div id="tpl-form" class="tpl-form">
+                <input id="tpl-title-input" class="tpl-form-input" type="text" placeholder="テンプレート名" maxlength="50">
+                <div class="tpl-form-row">
+                    <select id="tpl-points-select" class="tpl-select" aria-label="点数">
+                        <option value="5">5pt（1個）</option>
+                        <option value="10">10pt（2個）</option>
+                        <option value="15">15pt（3個）</option>
+                        <option value="20">20pt（4個）</option>
+                        <option value="25">25pt（5個）</option>
+                        <option value="30">30pt（6個）</option>
+                        <option value="40">40pt（8個）</option>
+                        <option value="50">50pt（10個）</option>
+                    </select>
+                    <select id="tpl-candy-select" class="tpl-select" aria-label="キャンディ種類">
+                        <option value="-1">🎲 ランダム</option>
+                        <option value="0">🌕 まる飴</option>
+                        <option value="1">🍬 ドロップ</option>
+                        <option value="2">🩷 ハート飴</option>
+                        <option value="3">⭐ スター飴</option>
+                        <option value="4">🍭 マーブル</option>
+                    </select>
+                </div>
+                <div class="modal-actions-row">
+                    <button id="tpl-cancel-btn" class="btn-secondary" style="flex:1;padding:8px;" type="button">キャンセル</button>
+                    <button id="tpl-save-btn" class="btn-primary" style="flex:1;padding:8px;" type="button">保存</button>
+                </div>
+            </div>
+
+            <div id="template-list" class="template-list"></div>
+
+            <button id="new-tpl-btn" class="btn-primary" type="button">＋ 新しいテンプレートを追加</button>
+        </div>
+    </div>
+
+    <!-- 紙吹雪 Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 満タンお祝いモーダル -->
+    <div id="celebrate-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <h2 class="modal-title">100pt 満タン達成！</h2>
+            <p class="modal-text">
+                <span id="celebrate-bottle-num" style="color:#e35d89;">1</span>本目のボトルがキャンディ20個（100点）で満タンになりました。<br>
+                150点（30個）まではボトルの中に入り、それを超えるとテーブルにこぼれます。
+            </p>
+            <div class="modal-actions">
+                <button id="new-bottle-btn" class="btn-primary" type="button">新しいボトルにする</button>
+                <button id="keep-viewing-btn" class="btn-secondary" type="button">このまま続ける</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ボトルを空にする確認モーダル -->
+    <div id="confirm-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <h2 class="modal-title">ボトルを空にしますか？</h2>
+            <p class="modal-text">ボトルの中とテーブルにこぼれたキャンディを消します。（達成済みタスクは残ります）</p>
+            <div class="modal-actions-row">
+                <button id="modal-cancel" class="btn-secondary" style="flex:1;" type="button">やめる</button>
+                <button id="modal-confirm" class="btn-danger" type="button">空にする</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==========================================
+            // 定数 & キャンディ定義（固定パステルカラー・アイコン）
+            // ==========================================
+            const POINTS_PER_CANDY = 5;
+            const MAX_POINTS = 100; // 満タンお祝い目標（100pt = 20個）
+            const BOTTLE_CAPACITY = MAX_POINTS / POINTS_PER_CANDY; // 20個
+            const OVERFLOW_POINTS = 150; // 物理的にあふれるしきい値（150pt = 30個）
+            const OVERFLOW_CAPACITY = OVERFLOW_POINTS / POINTS_PER_CANDY; // 30個
+            const CANDY_RADIUS = 13;
+            const MIN_TASK_POINTS = 5;
+            const MAX_TASK_POINTS = 50;
+            const STORAGE_KEY = 'candy_bottle_v1';
+            const COOKIE_KEY = 'candy_bottle_backup';
+            const COOKIE_DAYS = 30;
+
+            const CANDY_TYPES = [
+                {
+                    typeId: 'round',
+                    name: 'まる飴',
+                    emoji: '🌕',
+                    color: { main: '#EAD8DC', light: '#FAF1F3', dark: '#CBB1B7' } // 薄ピンクのパステルグレージュ
+                },
+                {
+                    typeId: 'wrapped',
+                    name: 'ドロップ',
+                    emoji: '🍬',
+                    color: { main: '#FFCFA3', light: '#FFF0DF', dark: '#E6A975' } // パステルオレンジ
+                },
+                {
+                    typeId: 'heart',
+                    name: 'ハート飴',
+                    emoji: '🩷',
+                    color: { main: '#F7A8C4', light: '#FFE4EE', dark: '#E0779C' } // ピンク
+                },
+                {
+                    typeId: 'star',
+                    name: 'スター飴',
+                    emoji: '⭐',
+                    color: { main: '#FDE68A', light: '#FEF7D1', dark: '#E0BC53' } // 黄色
+                },
+                {
+                    typeId: 'marble',
+                    name: 'マーブル',
+                    emoji: '🍭',
+                    color: { main: '#A8E6CF', light: '#E3FAF1', dark: '#6BC4A2' } // パステルな緑
+                }
+            ];
+
+            const DEFAULT_TEMPLATES = [
+                { id: 'tpl_1', text: 'お風呂', points: 40, typeIndex: 4 },
+                { id: 'tpl_2', text: '片付け', points: 15, typeIndex: 4 },
+                { id: 'tpl_3', text: '料理', points: 15, typeIndex: 3 },
+                { id: 'tpl_4', text: '洗濯', points: 5, typeIndex: 4 },
+                { id: 'tpl_5', text: 'ものづくり', points: 40, typeIndex: 2 },
+                { id: 'tpl_6', text: 'ノート', points: 10, typeIndex: 1 },
+                { id: 'tpl_7', text: 'お絵描き', points: 20, typeIndex: 2 }
+            ];
+
+            function makeCandySpec(typeIndex = null) {
+                const idx = (typeIndex !== null && typeIndex >= 0 && CANDY_TYPES[typeIndex])
+                    ? typeIndex
+                    : Math.floor(Math.random() * CANDY_TYPES.length);
+                const type = CANDY_TYPES[idx];
+                return {
+                    typeId: type.typeId,
+                    typeName: type.name,
+                    emoji: type.emoji,
+                    color: { ...type.color },
+                    radius: CANDY_RADIUS
+                };
+            }
+
+            function formatNowShort() {
+                const d = new Date();
+                const hh = String(d.getHours()).padStart(2, '0');
+                const mm = String(d.getMinutes()).padStart(2, '0');
+                return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+            }
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, (m) => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[m]));
+            }
+
+            // ==========================================
+            // 効果音（Web Audio API・キラキラベル音）
+            // ==========================================
+            const PENTATONIC = [1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
+
+            const sfx = {
+                enabled: true,
+                ctx: null,
+                ensure() {
+                    if (!this.enabled) return null;
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (!AudioCtx) return null;
+                            this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                        return this.ctx;
+                    } catch (e) {
+                        return null;
+                    }
+                },
+                tone(freq, endFreq, duration, volume = 0.06, type = 'sine', delay = 0) {
+                    const c = this.ensure();
+                    if (!c) return;
+                    try {
+                        const now = c.currentTime + delay;
+                        const osc = c.createOscillator();
+                        const gain = c.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, now);
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                        osc.connect(gain);
+                        gain.connect(c.destination);
+                        osc.start(now);
+                        osc.stop(now + duration + 0.02);
+                    } catch (e) {}
+                },
+                playSparkleDrop(strength = 0.6) {
+                    const vol = Math.min(0.065, 0.025 + strength * 0.035);
+                    const base = PENTATONIC[Math.floor(Math.random() * PENTATONIC.length)];
+                    this.tone(base, base * 1.01, 0.28, vol, 'sine', 0);
+                    this.tone(base * 2, base * 2.02, 0.16, vol * 0.35, 'sine', 0.02);
+                    this.tone(base * 1.25, base * 1.26, 0.2, vol * 0.28, 'sine', 0.045);
+                },
+                playAdd() {
+                    this.tone(659.25, 880, 0.12, 0.05, 'sine', 0);
+                    this.tone(1318.5, 1318.5, 0.14, 0.025, 'sine', 0.04);
+                },
+                playComplete() {
+                    this.tone(783.99, 783.99, 0.12, 0.045, 'sine', 0);
+                    this.tone(1046.5, 1046.5, 0.14, 0.05, 'sine', 0.06);
+                    this.tone(1318.5, 1567.98, 0.24, 0.055, 'sine', 0.12);
+                },
+                playShake() {
+                    this.playSparkleDrop(0.5);
+                },
+                playFanfare() {
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                    notes.forEach((n, idx) => {
+                        this.tone(n, n * 1.005, idx === 4 ? 0.45 : 0.16, 0.06, 'sine', idx * 0.1);
+                    });
+                }
+            };
+
+            // ==========================================
+            // 状態管理 & 二重保存（localStorage + Cookie 30日）
+            // ==========================================
+            let tasks = [];
+            let bottleCandies = [];
+            let templates = [];
+            let archiveCount = 0;
+            let celebratedCurrentBottle = false;
+            let currentTab = 'active';
+            let selectedPoints = 5;
+            let pickerIndex = -1;
+            let nextCandySpec = makeCandySpec();
+            let editingTaskId = null;
+            let editingTemplateId = null;
+
+            function sanitizeCandySpec(raw) {
+                if (!raw || typeof raw !== 'object') return makeCandySpec();
+                const typeId = typeof raw.typeId === 'string' ? raw.typeId : 'round';
+                const matched = CANDY_TYPES.find((t) => t.typeId === typeId) || CANDY_TYPES[0];
+                return {
+                    typeId: matched.typeId,
+                    typeName: matched.name,
+                    emoji: matched.emoji,
+                    color: { ...matched.color },
+                    radius: CANDY_RADIUS
+                };
+            }
+
+            function sanitizeTask(raw) {
+                if (!raw || typeof raw !== 'object' || typeof raw.text !== 'string') return null;
+                const ptRaw = Number(raw.points);
+                const points = Number.isFinite(ptRaw) && ptRaw >= 5
+                    ? Math.min(MAX_TASK_POINTS, Math.round(ptRaw / 5) * 5)
+                    : 5;
+                return {
+                    id: typeof raw.id === 'string' ? raw.id : 't_' + Math.random().toString(36).slice(2, 8),
+                    text: raw.text.slice(0, 80),
+                    points,
+                    qty: Math.max(1, Math.round(points / POINTS_PER_CANDY)),
+                    completed: Boolean(raw.completed),
+                    createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),
+                    candy: sanitizeCandySpec(raw.candy)
+                };
+            }
+
+            function sanitizeBottleCandy(raw) {
+                if (!raw || typeof raw !== 'object') return null;
+                const spec = sanitizeCandySpec(raw);
+                return {
+                    id: typeof raw.id === 'string' ? raw.id : 'c_' + Math.random().toString(36).slice(2, 8),
+                    taskId: typeof raw.taskId === 'string' ? raw.taskId : null,
+                    x: Number.isFinite(raw.x) ? raw.x : 140,
+                    y: Number.isFinite(raw.y) ? raw.y : 120,
+                    vx: 0,
+                    vy: 0,
+                    radius: CANDY_RADIUS,
+                    angle: Number.isFinite(raw.angle) ? raw.angle : 0,
+                    vAngle: 0,
+                    typeId: spec.typeId,
+                    emoji: spec.emoji,
+                    color: spec.color,
+                    taskText: typeof raw.taskText === 'string' ? raw.taskText : '達成タスク',
+                    taskPoints: Number.isFinite(raw.taskPoints) ? raw.taskPoints : 5,
+                    dateLabel: typeof raw.dateLabel === 'string' ? raw.dateLabel : '',
+                    outside: Boolean(raw.outside),
+                    sleeping: true,
+                    sleepCounter: 0,
+                    soundPlayed: true
+                };
+            }
+
+            function sanitizeTemplate(raw) {
+                if (!raw || typeof raw !== 'object' || typeof raw.text !== 'string') return null;
+                const ptRaw = Number(raw.points);
+                const points = Number.isFinite(ptRaw) && ptRaw >= 5
+                    ? Math.min(MAX_TASK_POINTS, Math.round(ptRaw / 5) * 5)
+                    : 5;
+                const idxRaw = Number(raw.typeIndex);
+                const typeIndex = Number.isInteger(idxRaw) && idxRaw >= -1 && idxRaw < CANDY_TYPES.length ? idxRaw : -1;
+                return {
+                    id: typeof raw.id === 'string' ? raw.id : 'tpl_' + Math.random().toString(36).slice(2, 8),
+                    text: raw.text.slice(0, 60),
+                    points,
+                    typeIndex
+                };
+            }
+
+            function serializeState() {
+                return JSON.stringify({
+                    tasks,
+                    bottleCandies,
+                    templates,
+                    archiveCount,
+                    celebratedCurrentBottle,
+                    soundEnabled: sfx.enabled
+                });
+            }
+
+            function applyStateObject(data) {
+                if (!data || typeof data !== 'object') return false;
+                tasks = Array.isArray(data.tasks) ? data.tasks.map(sanitizeTask).filter(Boolean) : [];
+                bottleCandies = Array.isArray(data.bottleCandies) ? data.bottleCandies.map(sanitizeBottleCandy).filter(Boolean) : [];
+                templates = Array.isArray(data.templates) ? data.templates.map(sanitizeTemplate).filter(Boolean) : DEFAULT_TEMPLATES.map((t) => ({ ...t }));
+                archiveCount = Number.isFinite(data.archiveCount) ? Math.max(0, data.archiveCount) : 0;
+                celebratedCurrentBottle = Boolean(data.celebratedCurrentBottle);
+                if (typeof data.soundEnabled === 'boolean') sfx.enabled = data.soundEnabled;
+                return true;
+            }
+
+            function setCookie(name, value, days) {
+                try {
+                    const encoded = encodeURIComponent(value);
+                    if (encoded.length > 3800) return;
+                    const maxAge = Math.floor(days * 24 * 60 * 60);
+                    document.cookie = `${name}=${encoded}; max-age=${maxAge}; path=/; SameSite=Lax`;
+                } catch (e) {}
+            }
+
+            function getCookie(name) {
+                try {
+                    const cookies = document.cookie ? document.cookie.split('; ') : [];
+                    for (let i = 0; i < cookies.length; i++) {
+                        const parts = cookies[i].split('=');
+                        const k = parts.shift();
+                        if (k === name) return decodeURIComponent(parts.join('='));
+                    }
+                } catch (e) {}
+                return null;
+            }
+
+            function saveState() {
+                const json = serializeState();
+                try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+                try { setCookie(COOKIE_KEY, json, COOKIE_DAYS); } catch (e) {}
+            }
+
+            function loadState() {
+                let lsRaw = null;
+                let ckRaw = null;
+                try { lsRaw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+                try { ckRaw = getCookie(COOKIE_KEY); } catch (e) {}
+
+                if (lsRaw) {
+                    try {
+                        if (applyStateObject(JSON.parse(lsRaw))) {
+                            if (!ckRaw) setCookie(COOKIE_KEY, lsRaw, COOKIE_DAYS);
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
+                if (ckRaw) {
+                    try {
+                        if (applyStateObject(JSON.parse(ckRaw))) {
+                            try { localStorage.setItem(STORAGE_KEY, ckRaw); } catch (e) {}
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
+                const now = Date.now();
+                templates = DEFAULT_TEMPLATES.map((t) => ({ ...t }));
+                tasks = [
+                    { id: 't1', text: 'お絵描き', points: 40, qty: 8, completed: false, createdAt: now, candy: makeCandySpec(2) },
+                    { id: 't2', text: '朝チェック', points: 5, qty: 1, completed: false, createdAt: now - 100, candy: makeCandySpec(0) },
+                    { id: 't3', text: 'ノート', points: 10, qty: 2, completed: false, createdAt: now - 200, candy: makeCandySpec(1) },
+                    { id: 't4', text: 'ご飯', points: 5, qty: 1, completed: false, createdAt: now - 300, candy: makeCandySpec(0) },
+                    { id: 't5', text: 'ルーチン', points: 5, qty: 1, completed: false, createdAt: now - 400, candy: makeCandySpec(0) },
+                    { id: 't6', text: 'ミニマル', points: 10, qty: 2, completed: false, createdAt: now - 500, candy: makeCandySpec(4) },
+                    { id: 't7', text: '夜ルーチン', points: 10, qty: 2, completed: false, createdAt: now - 600, candy: makeCandySpec(0) },
+                    { id: 't8', text: '早寝', points: 10, qty: 2, completed: false, createdAt: now - 700, candy: makeCandySpec(0) }
+                ];
+                bottleCandies = [];
+                archiveCount = 0;
+                celebratedCurrentBottle = false;
+                saveState();
+            }
+
+            // ==========================================
+            // DOM 参照
+            // ==========================================
+            const canvas = document.getElementById('candy-canvas');
+            const ctx = canvas.getContext('2d');
+            const wrapper = document.getElementById('canvas-wrapper');
+            const confettiCanvas = document.getElementById('confetti-canvas');
+            const cCtx = confettiCanvas.getContext('2d');
+
+            const tooltip = document.getElementById('candy-tooltip');
+            const tooltipMeta = document.getElementById('tooltip-meta');
+            const tooltipText = document.getElementById('tooltip-text');
+
+            const bottleProgressEl = document.getElementById('bottle-progress');
+            const bottlePointsEl = document.getElementById('bottle-points');
+            const bottleCountEl = document.getElementById('bottle-count');
+            const almostBadgeEl = document.getElementById('almost-badge');
+            const bottleNumberBadge = document.getElementById('bottle-number-badge');
+            const archiveCountEl = document.getElementById('archive-count');
+            const fullAuraEl = document.getElementById('full-aura');
+            const viewCelebrateBtn = document.getElementById('view-celebrate-btn');
+            const backupBtn = document.getElementById('backup-btn');
+            const soundToggleBtn = document.getElementById('sound-toggle');
+            const soundIconSvg = document.getElementById('sound-icon-svg');
+            const clearBottleBtn = document.getElementById('clear-bottle-btn');
+
+            const tabActiveBtn = document.getElementById('tab-active');
+            const tabDoneBtn = document.getElementById('tab-done');
+            const activeCountEl = document.getElementById('active-count');
+            const doneCountEl = document.getElementById('done-count');
+            const pendingSummaryEl = document.getElementById('pending-summary');
+            const taskListEl = document.getElementById('task-list');
+            const emptyStateEl = document.getElementById('empty-state');
+            const emptyMsgEl = document.getElementById('empty-message');
+
+            const openAddDrawerBtn = document.getElementById('open-add-drawer-btn');
+            const closeAddDrawerBtn = document.getElementById('close-add-drawer-btn');
+            const addDrawerBackdrop = document.getElementById('add-drawer-backdrop');
+            const drawerTitleText = document.getElementById('drawer-title-text');
+            const taskInput = document.getElementById('task-input');
+            const addTaskBtn = document.getElementById('add-task-btn');
+            const qtyMinusBtn = document.getElementById('qty-minus');
+            const qtyPlusBtn = document.getElementById('qty-plus');
+            const qtyValueEl = document.getElementById('qty-value');
+            const pointsPreviewEl = document.getElementById('points-preview');
+            const ptChips = document.querySelectorAll('.pt-chip');
+            const candyOptBtns = document.querySelectorAll('.candy-opt-btn');
+            const nextCandySelected = document.getElementById('next-candy-selected');
+
+            const backupModal = document.getElementById('backup-modal');
+            const closeBackupBtn = document.getElementById('close-backup-btn');
+            const backupTextarea = document.getElementById('backup-textarea');
+            const backupStatus = document.getElementById('backup-status');
+            const copyBackupBtn = document.getElementById('copy-backup-btn');
+            const restoreBackupBtn = document.getElementById('restore-backup-btn');
+
+            const openTemplateBtn = document.getElementById('open-template-btn');
+            const closeTemplateBtn = document.getElementById('close-template-btn');
+            const templateModal = document.getElementById('template-modal');
+            const templateListEl = document.getElementById('template-list');
+            const newTplBtn = document.getElementById('new-tpl-btn');
+            const tplForm = document.getElementById('tpl-form');
+            const tplTitleInput = document.getElementById('tpl-title-input');
+            const tplPointsSelect = document.getElementById('tpl-points-select');
+            const tplCandySelect = document.getElementById('tpl-candy-select');
+            const tplCancelBtn = document.getElementById('tpl-cancel-btn');
+            const tplSaveBtn = document.getElementById('tpl-save-btn');
+
+            const celebrateModal = document.getElementById('celebrate-modal');
+            const celebrateBottleNum = document.getElementById('celebrate-bottle-num');
+            const newBottleBtn = document.getElementById('new-bottle-btn');
+            const keepViewingBtn = document.getElementById('keep-viewing-btn');
+
+            const confirmModal = document.getElementById('confirm-modal');
+            const modalCancel = document.getElementById('modal-cancel');
+            const modalConfirm = document.getElementById('modal-confirm');
+
+            // ==========================================
+            // 紙吹雪パーティクル
+            // ==========================================
+            let particles = [];
+            function resizeConfetti() {
+                confettiCanvas.width = Math.max(window.innerWidth || 0, 320);
+                confettiCanvas.height = Math.max(window.innerHeight || 0, 480);
+            }
+            function launchConfetti() {
+                resizeConfetti();
+                particles = [];
+                const colors = ['#EAD8DC', '#FFCFA3', '#F7A8C4', '#FDE68A', '#A8E6CF', '#ffffff'];
+                for (let i = 0; i < 80; i++) {
+                    particles.push({
+                        x: Math.random() * confettiCanvas.width,
+                        y: -20 - Math.random() * 160,
+                        vx: (Math.random() - 0.5) * 4,
+                        vy: 2.2 + Math.random() * 3.4,
+                        size: 5 + Math.random() * 5,
+                        color: colors[i % colors.length],
+                        isCircle: i % 2 === 0,
+                        angle: Math.random() * Math.PI * 2,
+                        vAngle: (Math.random() - 0.5) * 0.14
+                    });
+                }
+            }
+            function drawConfetti() {
+                if (particles.length === 0) return;
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.035;
+                    p.angle += p.vAngle;
+                    if (p.y > confettiCanvas.height + 24) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    cCtx.save();
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate(p.angle);
+                    cCtx.fillStyle = p.color;
+                    if (p.isCircle) {
+                        cCtx.beginPath();
+                        cCtx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+                        cCtx.fill();
+                    } else {
+                        cCtx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+                    }
+                    cCtx.restore();
+                }
+            }
+
+            // ==========================================
+            // ガラスボトル物理演算 Canvas（スリープ安定化）
+            // ==========================================
+            let width = 320;
+            let height = 210;
+            let bottle = { x: 80, y: 16, w: 160, h: 186, neckW: 84, neckH: 26, leftX: 89, rightX: 231, bottomY: 193 };
+            let shakeOffset = { x: 0, y: 0, timer: 0 };
+            let hoveredCandy = null;
+            let tooltipTimer = null;
+
+            function resizeCanvas() {
+                const rect = wrapper.getBoundingClientRect();
+                const safeW = Math.max(rect.width || 0, 220);
+                const safeH = Math.max(rect.height || 0, 140);
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                width = safeW;
+                height = safeH;
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const bH = Math.max(124, Math.min(height * 0.94, 186));
+                const bW = Math.max(112, Math.min(width * 0.54, bH * 0.80, 148));
+                const bX = (width - bW) / 2;
+                const bY = height - bH - 4;
+
+                bottle = {
+                    x: bX,
+                    y: bY,
+                    w: bW,
+                    h: bH,
+                    neckW: bW * 0.54,
+                    neckH: 22,
+                    leftX: bX + 9,
+                    rightX: bX + bW - 9,
+                    bottomY: bY + bH - 9
+                };
+
+                bottleCandies.forEach((c) => {
+                    c.radius = CANDY_RADIUS;
+                    if (c.outside) {
+                        c.x = Math.min(Math.max(c.x, c.radius + 4), width - c.radius - 4);
+                        c.y = Math.min(c.y, height - 8 - c.radius);
+                    } else {
+                        c.x = Math.min(Math.max(c.x, bottle.leftX + c.radius), bottle.rightX - c.radius);
+                        c.y = Math.min(c.y, bottle.bottomY - c.radius);
+                    }
+                });
+            }
+
+            function wakeAllCandies() {
+                for (let i = 0; i < bottleCandies.length; i++) {
+                    bottleCandies[i].sleeping = false;
+                    bottleCandies[i].sleepCounter = 0;
+                }
+            }
+
+            function createPhysicsCandy(spec, taskText, taskPoints, dateLabel, taskId = null) {
+                const center = bottle.x + bottle.w / 2;
+                const willSpill = bottleCandies.length >= OVERFLOW_CAPACITY;
+                const fixed = sanitizeCandySpec(spec);
+
+                if (willSpill) {
+                    const side = Math.random() < 0.5 ? -1 : 1;
+                    const lipX = side < 0
+                        ? bottle.x + (bottle.w - bottle.neckW) / 2 - 4
+                        : bottle.x + (bottle.w + bottle.neckW) / 2 + 4;
+                    return {
+                        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        taskId,
+                        x: lipX + (Math.random() - 0.5) * 10,
+                        y: bottle.y - 16 - Math.random() * 12,
+                        vx: side * (1.7 + Math.random() * 2.0),
+                        vy: -1.1 - Math.random() * 1.2,
+                        radius: CANDY_RADIUS,
+                        angle: Math.random() * Math.PI * 2,
+                        vAngle: side * (0.06 + Math.random() * 0.08),
+                        typeId: fixed.typeId,
+                        emoji: fixed.emoji,
+                        color: fixed.color,
+                        taskText,
+                        taskPoints,
+                        dateLabel,
+                        outside: true,
+                        sleeping: false,
+                        sleepCounter: 0,
+                        soundPlayed: false
+                    };
+                }
+
+                const spread = (Math.random() - 0.5) * (bottle.neckW * 0.42);
+                return {
+                    id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    taskId,
+                    x: center + spread,
+                    y: bottle.y - 22,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: 1.6,
+                    radius: CANDY_RADIUS,
+                    angle: Math.random() * Math.PI * 2,
+                    vAngle: (Math.random() - 0.5) * 0.07,
+                    typeId: fixed.typeId,
+                    emoji: fixed.emoji,
+                    color: fixed.color,
+                    taskText,
+                    taskPoints,
+                    dateLabel,
+                    outside: false,
+                    sleeping: false,
+                    sleepCounter: 0,
+                    soundPlayed: false
+                };
+            }
+
+            function updatePhysics() {
+                const gravity = 0.36;
+                const airFriction = 0.98;
+                const restitution = 0.25;
+                const tableFloorY = height - 8;
+
+                if (shakeOffset.timer > 0) {
+                    shakeOffset.timer--;
+                    shakeOffset.x = (Math.random() - 0.5) * shakeOffset.timer * 0.55;
+                    shakeOffset.y = (Math.random() - 0.5) * shakeOffset.timer * 0.22;
+                } else {
+                    shakeOffset.x = 0;
+                    shakeOffset.y = 0;
+                }
+
+                for (let i = 0; i < bottleCandies.length; i++) {
+                    const c = bottleCandies[i];
+                    if (c.sleeping) continue;
+
+                    c.vy += gravity;
+                    c.vx *= airFriction;
+                    c.vy *= airFriction;
+                    c.x += c.vx;
+                    c.y += c.vy;
+                    c.angle += c.vAngle;
+                    c.vAngle *= 0.92;
+
+                    if (c.outside) {
+                        const minX = c.radius + 4;
+                        const maxX = width - c.radius - 4;
+                        const floor = tableFloorY - c.radius;
+
+                        if (c.x < minX) {
+                            c.x = minX;
+                            c.vx = Math.abs(c.vx) * restitution;
+                            if (Math.abs(c.vx) < 0.2) c.vx = 0;
+                        }
+                        if (c.x > maxX) {
+                            c.x = maxX;
+                            c.vx = -Math.abs(c.vx) * restitution;
+                            if (Math.abs(c.vx) < 0.2) c.vx = 0;
+                        }
+
+                        if (c.y > bottle.y + bottle.neckH + 10) {
+                            const leftOuter = bottle.x - c.radius;
+                            const rightOuter = bottle.x + bottle.w + c.radius;
+                            if (c.x > leftOuter && c.x < rightOuter) {
+                                if (Math.abs(c.x - leftOuter) < Math.abs(rightOuter - c.x)) {
+                                    c.x = leftOuter;
+                                    c.vx = -Math.abs(c.vx) * restitution;
+                                } else {
+                                    c.x = rightOuter;
+                                    c.vx = Math.abs(c.vx) * restitution;
+                                }
+                            }
+                        }
+
+                        if (c.y > floor) {
+                            if (!c.soundPlayed && c.vy > 1.8) {
+                                sfx.playSparkleDrop(Math.min(1, c.vy / 8));
+                                c.soundPlayed = true;
+                            }
+                            c.y = floor;
+                            c.vy = -c.vy * restitution;
+                            if (Math.abs(c.vy) < 0.4) c.vy = 0;
+                            c.vx *= 0.78;
+                            c.vAngle *= 0.7;
+                        }
+                    } else {
+                        const leftWall = bottle.leftX + c.radius;
+                        const rightWall = bottle.rightX - c.radius;
+                        const floor = bottle.bottomY - c.radius;
+
+                        if (c.y < bottle.y + bottle.neckH + 12 && c.y > bottle.y - 60) {
+                            const nLeft = bottle.x + (bottle.w - bottle.neckW) / 2 + c.radius * 0.85;
+                            const nRight = bottle.x + (bottle.w + bottle.neckW) / 2 - c.radius * 0.85;
+                            if (c.x < nLeft) { c.x = nLeft; c.vx = Math.abs(c.vx) * restitution; }
+                            if (c.x > nRight) { c.x = nRight; c.vx = -Math.abs(c.vx) * restitution; }
+                        } else {
+                            if (c.x < leftWall) {
+                                c.x = leftWall;
+                                c.vx = Math.abs(c.vx) * restitution;
+                                if (Math.abs(c.vx) < 0.18) c.vx = 0;
+                            }
+                            if (c.x > rightWall) {
+                                c.x = rightWall;
+                                c.vx = -Math.abs(c.vx) * restitution;
+                                if (Math.abs(c.vx) < 0.18) c.vx = 0;
+                            }
+                        }
+
+                        if (c.y > floor) {
+                            if (!c.soundPlayed && c.vy > 1.8) {
+                                sfx.playSparkleDrop(Math.min(1, c.vy / 8));
+                                c.soundPlayed = true;
+                            }
+                            c.y = floor;
+                            c.vy = -c.vy * restitution;
+                            if (Math.abs(c.vy) < 0.4) c.vy = 0;
+                            c.vx *= 0.78;
+                            c.vAngle *= 0.7;
+                        }
+                    }
+                }
+
+                for (let iter = 0; iter < 3; iter++) {
+                    for (let i = 0; i < bottleCandies.length; i++) {
+                        for (let j = i + 1; j < bottleCandies.length; j++) {
+                            const a = bottleCandies[i];
+                            const b = bottleCandies[j];
+                            if (Boolean(a.outside) !== Boolean(b.outside)) continue;
+                            if (a.sleeping && b.sleeping) continue;
+
+                            const dx = b.x - a.x;
+                            const dy = b.y - a.y;
+                            const distSq = dx * dx + dy * dy;
+                            const minDist = a.radius + b.radius - 0.8;
+
+                            if (distSq < minDist * minDist && distSq > 0.0001) {
+                                const dist = Math.sqrt(distSq);
+                                const overlap = minDist - dist;
+                                const nx = dx / dist;
+                                const ny = dy / dist;
+
+                                if (a.sleeping) {
+                                    b.x += nx * overlap;
+                                    b.y += ny * overlap;
+                                } else if (b.sleeping) {
+                                    a.x -= nx * overlap;
+                                    a.y -= ny * overlap;
+                                } else {
+                                    a.x -= nx * overlap * 0.5;
+                                    a.y -= ny * overlap * 0.5;
+                                    b.x += nx * overlap * 0.5;
+                                    b.y += ny * overlap * 0.5;
+                                }
+
+                                const rvx = b.vx - a.vx;
+                                const rvy = b.vy - a.vy;
+                                const velAlongNormal = rvx * nx + rvy * ny;
+
+                                if (velAlongNormal < 0) {
+                                    const impact = Math.abs(velAlongNormal);
+                                    if (iter === 0 && impact > 2.2 && (!a.soundPlayed || !b.soundPlayed)) {
+                                        sfx.playSparkleDrop(Math.min(1, impact / 7));
+                                        a.soundPlayed = true;
+                                        b.soundPlayed = true;
+                                    }
+                                    if (impact > 1.8) {
+                                        a.sleeping = false;
+                                        b.sleeping = false;
+                                        a.sleepCounter = 0;
+                                        b.sleepCounter = 0;
+                                    }
+                                    const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+                                    if (!a.sleeping) {
+                                        a.vx -= impulse * nx;
+                                        a.vy -= impulse * ny;
+                                    }
+                                    if (!b.sleeping) {
+                                        b.vx += impulse * nx;
+                                        b.vy += impulse * ny;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                for (let i = 0; i < bottleCandies.length; i++) {
+                    const c = bottleCandies[i];
+                    if (c.sleeping) continue;
+                    const speedSq = c.vx * c.vx + c.vy * c.vy;
+                    if (speedSq < 0.08 && Math.abs(c.vAngle) < 0.02) {
+                        c.sleepCounter = (c.sleepCounter || 0) + 1;
+                        if (c.sleepCounter > 16) {
+                            c.vx = 0;
+                            c.vy = 0;
+                            c.vAngle = 0;
+                            c.sleeping = true;
+                        }
+                    } else {
+                        c.sleepCounter = 0;
+                    }
+                }
+            }
+
+            function drawCandy(c) {
+                ctx.save();
+                ctx.translate(c.x + shakeOffset.x, c.y + shakeOffset.y);
+                ctx.rotate(c.angle);
+
+                const r = c.radius;
+                const matched = CANDY_TYPES.find((t) => t.typeId === c.typeId);
+                const col = matched ? matched.color : (c.color || CANDY_TYPES[0].color);
+
+                if (hoveredCandy && hoveredCandy.id === c.id) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 182, 193, 0.55)';
+                    ctx.fill();
+                }
+
+                ctx.shadowColor = 'rgba(130, 90, 75, 0.14)';
+                ctx.shadowBlur = 3;
+                ctx.shadowOffsetY = 2;
+
+                switch (c.typeId) {
+                    case 'heart':
+                        ctx.beginPath();
+                        ctx.moveTo(0, r * 0.78);
+                        ctx.bezierCurveTo(-r * 1.05, r * 0.1, -r * 0.96, -r * 0.82, 0, -r * 0.3);
+                        ctx.bezierCurveTo(r * 0.96, -r * 0.82, r * 1.05, r * 0.1, 0, r * 0.78);
+                        ctx.fillStyle = col.main;
+                        ctx.fill();
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = col.dark;
+                        ctx.stroke();
+                        break;
+                    case 'star':
+                        ctx.beginPath();
+                        for (let i = 0; i < 10; i++) {
+                            const rad = i % 2 === 0 ? r * 1.02 : r * 0.48;
+                            const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                            if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                        }
+                        ctx.closePath();
+                        ctx.fillStyle = col.main;
+                        ctx.fill();
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = col.dark;
+                        ctx.stroke();
+                        break;
+                    case 'wrapped':
+                        ctx.fillStyle = col.light;
+                        ctx.strokeStyle = col.dark;
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(-r * 0.6, 0);
+                        ctx.lineTo(-r * 1.1, -r * 0.46);
+                        ctx.lineTo(-r * 1.1, r * 0.46);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(r * 0.6, 0);
+                        ctx.lineTo(r * 1.1, -r * 0.46);
+                        ctx.lineTo(r * 1.1, r * 0.46);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, r * 0.8, r * 0.64, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = col.main;
+                        ctx.fill();
+                        ctx.stroke();
+                        break;
+                    case 'marble':
+                        ctx.beginPath();
+                        ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+                        ctx.fillStyle = col.light;
+                        ctx.fill();
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = col.dark;
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.strokeStyle = col.main;
+                        ctx.lineWidth = 3;
+                        ctx.lineCap = 'round';
+                        for (let t = 0; t < 14; t++) {
+                            const rad = t * 0.84;
+                            const ang = t * 0.78;
+                            if (t === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                        }
+                        ctx.stroke();
+                        break;
+                    default:
+                        ctx.beginPath();
+                        ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+                        ctx.fillStyle = col.main;
+                        ctx.fill();
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = col.dark;
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.ellipse(-r * 0.25, -r * 0.26, r * 0.24, r * 0.12, -0.6, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                        ctx.fill();
+                        break;
+                }
+                ctx.restore();
+            }
+
+            // ボトル型シルエット（コロンと丸みのある可愛いガラスボトル）
+            function drawBottlePath(x, y, w, h, neckX, neckW, neckH) {
+                const rimOut = 5;
+                const bottomR = Math.min(34, w * 0.22);
+                const shoulderY = y + neckH + 34;
+                ctx.beginPath();
+                // 左の口元（少しふっくらさせた縁）から首元へ
+                ctx.moveTo(neckX - rimOut, y + 3);
+                ctx.quadraticCurveTo(neckX - rimOut, y + 10, neckX, y + 12);
+                ctx.lineTo(neckX, y + neckH);
+                // 左の丸い肩のカーブ
+                ctx.bezierCurveTo(neckX, y + neckH + 14, x, y + neckH + 8, x, shoulderY);
+                // 左側面〜丸い底
+                ctx.lineTo(x, y + h - bottomR);
+                ctx.quadraticCurveTo(x, y + h, x + bottomR, y + h);
+                ctx.lineTo(x + w - bottomR, y + h);
+                ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - bottomR);
+                // 右側面〜右の丸い肩のカーブ
+                ctx.lineTo(x + w, shoulderY);
+                ctx.bezierCurveTo(x + w, y + neckH + 8, neckX + neckW, y + neckH + 14, neckX + neckW, y + neckH);
+                ctx.lineTo(neckX + neckW, y + 12);
+                // 右の口元
+                ctx.quadraticCurveTo(neckX + neckW + rimOut, y + 10, neckX + neckW + rimOut, y + 3);
+            }
+
+            function drawBottleBack() {
+                const x = bottle.x + shakeOffset.x;
+                const y = bottle.y + shakeOffset.y;
+                const w = bottle.w;
+                const h = bottle.h;
+                const neckX = x + (w - bottle.neckW) / 2;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(x + w / 2, y + h + 4, w * 0.42, 6, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(205, 175, 165, 0.24)';
+                ctx.fill();
+
+                drawBottlePath(x, y, w, h, neckX, bottle.neckW, bottle.neckH);
+                ctx.closePath();
+                const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+                grad.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+                grad.addColorStop(0.5, 'rgba(255, 244, 250, 0.36)');
+                grad.addColorStop(1, 'rgba(220, 242, 255, 0.52)');
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // 100ptの目安ライン（太めでさらに淡い薄いピンクの点線）
+                const lineY = y + h * 0.41;
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([6, 6]);
+                ctx.moveTo(x + 12, lineY);
+                ctx.lineTo(x + w - 12, lineY);
+                ctx.strokeStyle = 'rgba(244, 143, 177, 0.13)';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+
+                // ふっくらしたボトル口元の後ろ縁
+                ctx.beginPath();
+                ctx.ellipse(x + w / 2, y + 3, bottle.neckW / 2 + 5, 7, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(248, 232, 238, 0.55)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(228, 194, 206, 0.82)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawBottleFront() {
+                const x = bottle.x + shakeOffset.x;
+                const y = bottle.y + shakeOffset.y;
+                const w = bottle.w;
+                const h = bottle.h;
+                const neckX = x + (w - bottle.neckW) / 2;
+                const isFull = bottleCandies.length >= BOTTLE_CAPACITY;
+
+                ctx.save();
+                drawBottlePath(x, y, w, h, neckX, bottle.neckW, bottle.neckH);
+                ctx.strokeStyle = isFull ? 'rgba(255, 158, 190, 0.96)' : 'rgba(226, 188, 202, 0.92)';
+                ctx.lineWidth = isFull ? 4 : 3.2;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+
+                // 左肩〜側面のツヤツヤガラスハイライト
+                ctx.beginPath();
+                ctx.moveTo(x + 13, y + bottle.neckH + 36);
+                ctx.lineTo(x + 13, y + h - 42);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+                ctx.lineWidth = 6;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // 左肩の小さな丸いツヤ点
+                ctx.beginPath();
+                ctx.arc(x + 18, y + bottle.neckH + 22, 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.fill();
+
+                // 右側面のさりげない反射ハイライト
+                ctx.beginPath();
+                ctx.moveTo(x + w - 12, y + bottle.neckH + 46);
+                ctx.lineTo(x + w - 12, y + h - 52);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // ふっくらしたボトル口元の前縁ハイライト
+                ctx.beginPath();
+                ctx.ellipse(x + w / 2, y + 3, bottle.neckW / 2 + 5, 7, 0, 0, Math.PI);
+                ctx.strokeStyle = isFull ? 'rgba(255, 158, 190, 0.96)' : 'rgba(255, 255, 255, 0.92)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                updatePhysics();
+                drawBottleBack();
+                for (let i = 0; i < bottleCandies.length; i++) {
+                    if (!bottleCandies[i].outside) drawCandy(bottleCandies[i]);
+                }
+                drawBottleFront();
+                for (let i = 0; i < bottleCandies.length; i++) {
+                    if (bottleCandies[i].outside) drawCandy(bottleCandies[i]);
+                }
+                drawConfetti();
+                requestAnimationFrame(animate);
+            }
+
+            function shakeBottle() {
+                if (bottleCandies.length === 0) return;
+                wakeAllCandies();
+                sfx.playShake();
+                shakeOffset.timer = 15;
+                bottleCandies.forEach((c) => {
+                    c.vx += (Math.random() - 0.5) * 8.5;
+                    c.vy -= 4.2 + Math.random() * 6;
+                    c.vAngle += (Math.random() - 0.5) * 0.22;
+                });
+            }
+
+            function findCandyAt(px, py) {
+                for (let i = bottleCandies.length - 1; i >= 0; i--) {
+                    const c = bottleCandies[i];
+                    const dx = px - (c.x + shakeOffset.x);
+                    const dy = py - (c.y + shakeOffset.y);
+                    if (dx * dx + dy * dy <= (c.radius + 6) * (c.radius + 6)) return c;
+                }
+                return null;
+            }
+
+            function showTooltip(candy, px, py) {
+                if (tooltipTimer) clearTimeout(tooltipTimer);
+                if (!candy) {
+                    tooltip.classList.remove('show');
+                    return;
+                }
+                tooltipMeta.textContent = `${candy.taskPoints || 5}pt ${candy.dateLabel ? '• ' + candy.dateLabel : ''}`;
+                tooltipText.textContent = candy.taskText || '達成タスク';
+                tooltip.style.left = `${Math.min(Math.max(8, px - 85), Math.max(8, width - 200))}px`;
+                tooltip.style.top = `${Math.max(6, py - 56)}px`;
+                tooltip.classList.add('show');
+
+                tooltipTimer = setTimeout(() => {
+                    tooltip.classList.remove('show');
+                    hoveredCandy = null;
+                }, 2500);
+            }
+
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const px = e.clientX - rect.left;
+                const py = e.clientY - rect.top;
+                const found = findCandyAt(px, py);
+                if (found) {
+                    hoveredCandy = found;
+                    showTooltip(found, px, py);
+                    found.sleeping = false;
+                    found.sleepCounter = 0;
+                    found.vy -= 3.5;
+                    sfx.playSparkleDrop(0.5);
+                } else {
+                    shakeBottle();
+                }
+            });
+
+            // ==========================================
+            // UI 更新
+            // ==========================================
+            function updateSoundUI() {
+                soundToggleBtn.classList.toggle('muted', !sfx.enabled);
+                soundIconSvg.innerHTML = sfx.enabled
+                    ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+                    : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+            }
+
+            function syncPointsUI() {
+                const qty = Math.max(1, Math.round(selectedPoints / POINTS_PER_CANDY));
+                qtyValueEl.textContent = selectedPoints;
+                const emoji = nextCandySpec && nextCandySpec.emoji ? nextCandySpec.emoji : '🍬';
+                pointsPreviewEl.textContent = `→ ${emoji} ${qty}個`;
+                ptChips.forEach((chip) => {
+                    chip.classList.toggle('active', Number(chip.dataset.points) === selectedPoints);
+                });
+            }
+
+            function renderNextCandyPreview() {
+                candyOptBtns.forEach((btn) => {
+                    btn.classList.toggle('active', Number(btn.dataset.typeIndex) === pickerIndex);
+                });
+                const emoji = nextCandySpec && nextCandySpec.emoji ? nextCandySpec.emoji : '🍬';
+                nextCandySelected.textContent = pickerIndex === -1
+                    ? `ランダム（${emoji} ${nextCandySpec.typeName}）`
+                    : `${emoji} ${nextCandySpec.typeName}`;
+                syncPointsUI();
+            }
+
+            function openAddDrawer() {
+                editingTaskId = null;
+                drawerTitleText.textContent = 'あたらしいタスクを追加';
+                addTaskBtn.textContent = '追加する';
+                taskInput.value = '';
+                selectedPoints = 5;
+                pickerIndex = -1;
+                nextCandySpec = makeCandySpec();
+                renderNextCandyPreview();
+                addDrawerBackdrop.classList.add('open');
+                setTimeout(() => taskInput.focus(), 80);
+            }
+
+            function openEditDrawer(task) {
+                if (!task) return;
+                editingTaskId = task.id;
+                drawerTitleText.textContent = task.completed ? '達成済みタスクを編集' : 'タスクを編集';
+                addTaskBtn.textContent = '保存する';
+                taskInput.value = task.text || '';
+                selectedPoints = Math.min(MAX_TASK_POINTS, Math.max(MIN_TASK_POINTS, task.points || 5));
+                const idx = CANDY_TYPES.findIndex((t) => t.typeId === (task.candy && task.candy.typeId));
+                pickerIndex = idx >= 0 ? idx : -1;
+                nextCandySpec = task.candy ? sanitizeCandySpec(task.candy) : makeCandySpec();
+                renderNextCandyPreview();
+                addDrawerBackdrop.classList.add('open');
+                setTimeout(() => taskInput.focus(), 80);
+            }
+
+            function closeAddDrawer() {
+                editingTaskId = null;
+                taskInput.blur();
+                addDrawerBackdrop.classList.remove('open');
+            }
+
+            function updatePendingSummary() {
+                const activeTasks = tasks.filter((t) => !t.completed);
+                const currentPt = bottleCandies.length * POINTS_PER_CANDY;
+
+                if (activeTasks.length === 0) {
+                    let goalHtml = '';
+                    if (currentPt >= MAX_POINTS) {
+                        goalHtml = `<span class="pending-summary-highlight">🍭100pt 満タン達成🍬</span>`;
+                    } else {
+                        const remainPt = MAX_POINTS - currentPt;
+                        const remainCandies = Math.ceil(remainPt / POINTS_PER_CANDY);
+                        goalHtml = `${MAX_POINTS}ptまで<span class="pending-summary-highlight">あと<span class="pending-summary-num">${remainPt}</span>pt(${remainCandies}個)</span>`;
+                    }
+                    pendingSummaryEl.classList.add('empty');
+                    pendingSummaryEl.innerHTML = `<span class="pending-summary-line">未完了なし｜${goalHtml}</span>`;
+                    return;
+                }
+
+                const pendingPt = activeTasks.reduce((sum, t) => sum + (Number(t.points) || 5), 0);
+                const pendingCandies = Math.max(1, Math.round(pendingPt / POINTS_PER_CANDY));
+                const projectedPt = currentPt + pendingPt;
+
+                let goalHtml = '';
+                if (currentPt >= MAX_POINTS) {
+                    goalHtml = `<span class="pending-summary-highlight">🍭100pt 満タン達成🍬</span>`;
+                } else if (projectedPt >= MAX_POINTS) {
+                    goalHtml = `<span class="pending-summary-highlight">🍭達成して飴をためよう🍬</span>`;
+                } else {
+                    const remainPt = MAX_POINTS - projectedPt;
+                    const remainCandies = Math.ceil(remainPt / POINTS_PER_CANDY);
+                    goalHtml = `${MAX_POINTS}ptまで<span class="pending-summary-highlight">あと<span class="pending-summary-num">${remainPt}</span>pt(${remainCandies}個)</span>`;
+                }
+
+                pendingSummaryEl.classList.remove('empty');
+                pendingSummaryEl.innerHTML = `
+                    <span class="pending-summary-line">未完了が全部で<span class="pending-summary-num">${pendingPt}</span>pt(${pendingCandies}個)｜${goalHtml}</span>
+                `;
+            }
+
+            function updateBottleHUD() {
+                const count = bottleCandies.length;
+                const points = count * POINTS_PER_CANDY;
+                const pct = Math.min(100, (points / MAX_POINTS) * 100);
+                const isFull = count >= BOTTLE_CAPACITY;
+
+                bottleCountEl.textContent = count;
+                bottlePointsEl.textContent = points;
+                bottleProgressEl.style.width = `${pct}%`;
+                if (almostBadgeEl) {
+                    almostBadgeEl.classList.toggle('show', points >= 85 && points < MAX_POINTS);
+                }
+                bottleNumberBadge.textContent = `${archiveCount + 1}本目`;
+                archiveCountEl.textContent = archiveCount;
+                fullAuraEl.classList.toggle('active', isFull);
+                viewCelebrateBtn.classList.toggle('show', isFull);
+                updatePendingSummary();
+            }
+
+            // ==========================================
+            // タスク長押しスライドで順番入れ替え（滑らかtransform方式）
+            // ==========================================
+            let dragState = null;
+
+            function cleanupDrag() {
+                if (!dragState) return;
+                if (dragState.timer) {
+                    clearTimeout(dragState.timer);
+                    dragState.timer = null;
+                }
+                if (dragState.cards) {
+                    dragState.cards.forEach((el) => {
+                        el.classList.remove('dragging');
+                        el.style.transform = '';
+                    });
+                } else if (dragState.cardEl) {
+                    dragState.cardEl.classList.remove('dragging');
+                    dragState.cardEl.style.transform = '';
+                }
+                taskListEl.classList.remove('is-dragging');
+                dragState = null;
+            }
+
+            function attachLongPressDrag(card, taskId) {
+                const startDragCandidate = (clientX, clientY, targetEl) => {
+                    if (targetEl.closest('.check-btn') || targetEl.closest('.del-btn') || targetEl.closest('.undo-btn')) return;
+                    cleanupDrag();
+                    dragState = {
+                        taskId,
+                        cardEl: card,
+                        startX: clientX,
+                        startY: clientY,
+                        dragging: false,
+                        cards: [],
+                        rects: [],
+                        startIdx: -1,
+                        targetIdx: -1,
+                        slotStep: 0,
+                        timer: setTimeout(() => {
+                            if (!dragState) return;
+                            const cards = Array.from(taskListEl.querySelectorAll('.task-card'));
+                            const startIdx = cards.indexOf(card);
+                            if (startIdx === -1) {
+                                cleanupDrag();
+                                return;
+                            }
+                            const rects = cards.map((el) => el.getBoundingClientRect());
+                            const slotStep = rects.length > 1
+                                ? rects[1].top - rects[0].top
+                                : rects[0].height + 6;
+
+                            dragState.dragging = true;
+                            dragState.cards = cards;
+                            dragState.rects = rects;
+                            dragState.startIdx = startIdx;
+                            dragState.targetIdx = startIdx;
+                            dragState.slotStep = slotStep;
+
+                            card.classList.add('dragging');
+                            card.style.transform = 'translateY(0px) scale(1.02)';
+                            taskListEl.classList.add('is-dragging');
+                            if (navigator.vibrate) {
+                                try { navigator.vibrate(15); } catch (e) {}
+                            }
+                        }, 280)
+                    };
+                };
+
+                const moveDragCandidate = (clientX, clientY, e) => {
+                    if (!dragState || dragState.taskId !== taskId) return;
+                    if (!dragState.dragging) {
+                        const dist = Math.hypot(clientX - dragState.startX, clientY - dragState.startY);
+                        if (dist > 10) {
+                            cleanupDrag();
+                        }
+                        return;
+                    }
+                    if (e && e.cancelable) e.preventDefault();
+
+                    const deltaY = clientY - dragState.startY;
+                    const { cards, rects, startIdx, slotStep } = dragState;
+                    dragState.cardEl.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+
+                    const draggedMidY = rects[startIdx].top + rects[startIdx].height / 2 + deltaY;
+                    let newIdx = startIdx;
+
+                    for (let i = 0; i < rects.length; i++) {
+                        if (i === startIdx) continue;
+                        const midY = rects[i].top + rects[i].height / 2;
+                        if (i < startIdx && draggedMidY < midY) {
+                            newIdx = Math.min(newIdx, i);
+                        } else if (i > startIdx && draggedMidY > midY) {
+                            newIdx = Math.max(newIdx, i);
+                        }
+                    }
+
+                    if (newIdx !== dragState.targetIdx) {
+                        dragState.targetIdx = newIdx;
+
+                        for (let i = 0; i < cards.length; i++) {
+                            if (i === startIdx) continue;
+                            let shift = 0;
+                            if (startIdx < newIdx && i > startIdx && i <= newIdx) {
+                                shift = -slotStep;
+                            } else if (startIdx > newIdx && i >= newIdx && i < startIdx) {
+                                shift = slotStep;
+                            }
+                            cards[i].style.transform = shift === 0 ? '' : `translateY(${shift}px)`;
+                        }
+                    }
+                };
+
+                const endDragCandidate = () => {
+                    if (!dragState || dragState.taskId !== taskId) return;
+                    const wasDragging = dragState.dragging;
+                    const { startIdx, targetIdx, cards } = dragState;
+
+                    if (wasDragging && targetIdx !== startIdx && startIdx >= 0 && targetIdx >= 0) {
+                        const activeIds = cards.map((el) => el.dataset.taskId).filter(Boolean);
+                        const [movedId] = activeIds.splice(startIdx, 1);
+                        activeIds.splice(targetIdx, 0, movedId);
+
+                        const taskMap = new Map();
+                        tasks.forEach((t) => taskMap.set(t.id, t));
+                        const reorderedActive = activeIds.map((id) => taskMap.get(id)).filter(Boolean);
+                        const doneTasks = tasks.filter((t) => t.completed);
+                        tasks = [...reorderedActive, ...doneTasks];
+                        saveState();
+                        cleanupDrag();
+                        renderTasks();
+                    } else {
+                        cleanupDrag();
+                    }
+
+                    if (wasDragging) {
+                        card.dataset.suppressClick = '1';
+                        setTimeout(() => {
+                            if (card && card.dataset) delete card.dataset.suppressClick;
+                        }, 180);
+                    }
+                };
+
+                card.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    const t = e.touches[0];
+                    startDragCandidate(t.clientX, t.clientY, e.target);
+                }, { passive: true });
+
+                card.addEventListener('touchmove', (e) => {
+                    if (e.touches.length !== 1) return;
+                    const t = e.touches[0];
+                    moveDragCandidate(t.clientX, t.clientY, e);
+                }, { passive: false });
+
+                card.addEventListener('touchend', endDragCandidate);
+                card.addEventListener('touchcancel', endDragCandidate);
+
+                card.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    startDragCandidate(e.clientX, e.clientY, e.target);
+                });
+                card.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    moveDragCandidate(e.clientX, e.clientY, e);
+                });
+                card.addEventListener('pointerup', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    endDragCandidate();
+                });
+                card.addEventListener('pointercancel', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    endDragCandidate();
+                });
+            }
+
+            function renderTasks() {
+                activeCountEl.textContent = tasks.filter((t) => !t.completed).length;
+                doneCountEl.textContent = tasks.filter((t) => t.completed).length;
+                updateBottleHUD();
+
+                const filtered = tasks.filter((t) => (currentTab === 'active' ? !t.completed : t.completed));
+                taskListEl.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    taskListEl.style.display = 'none';
+                    emptyStateEl.classList.add('show');
+                    emptyMsgEl.textContent = currentTab === 'active'
+                        ? '未完了のタスクはありません'
+                        : '達成済みのタスクはまだありません';
+                    return;
+                }
+
+                taskListEl.style.display = 'flex';
+                emptyStateEl.classList.remove('show');
+
+                filtered.forEach((task) => {
+                    const card = document.createElement('div');
+                    card.className = 'task-card';
+                    card.dataset.taskId = task.id;
+                    const points = task.points || 5;
+                    const qty = Math.max(1, Math.round(points / POINTS_PER_CANDY));
+                    const fixedCandy = sanitizeCandySpec(task.candy);
+                    const col = fixedCandy.color.main;
+                    const light = fixedCandy.color.light;
+                    const candyEmoji = fixedCandy.emoji;
+
+                    if (!task.completed) {
+                        card.innerHTML = `
+                            <button class="check-btn" type="button" style="border-color:${col};background:${light};" aria-label="達成">${candyEmoji}</button>
+                            <div class="task-content editable">
+                                <p class="task-title">${escapeHtml(task.text)}</p>
+                                <span class="task-meta">${candyEmoji} ${points}pt（飴${qty}個）</span>
+                            </div>
+                            <button class="del-btn" type="button" aria-label="削除">✕</button>
+                        `;
+                        card.querySelector('.check-btn').addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            completeTask(task.id, card);
+                        });
+                        card.querySelector('.task-content').addEventListener('click', () => {
+                            if (card.dataset.suppressClick === '1') return;
+                            openEditDrawer(task);
+                        });
+                        attachLongPressDrag(card, task.id);
+                    } else {
+                        card.innerHTML = `
+                            <div class="done-badge" style="background:${light};">${candyEmoji}</div>
+                            <div class="task-content editable">
+                                <p class="task-title done">${escapeHtml(task.text)}</p>
+                                <span class="task-meta">${candyEmoji} ${points}pt（飴${qty}個）</span>
+                            </div>
+                            <button class="undo-btn" type="button">戻す</button>
+                            <button class="del-btn" type="button" aria-label="削除">✕</button>
+                        `;
+                        card.querySelector('.task-content').addEventListener('click', () => {
+                            openEditDrawer(task);
+                        });
+                        card.querySelector('.undo-btn').addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            undoTask(task.id);
+                        });
+                    }
+
+                    card.querySelector('.del-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        tasks = tasks.filter((t) => t.id !== task.id);
+                        saveState();
+                        renderTasks();
+                    });
+
+                    taskListEl.appendChild(card);
+                });
+            }
+
+            // ==========================================
+            // テンプレート機能（長押しスライドで滑らかに並び替え対応）
+            // ==========================================
+            let tplDragState = null;
+
+            function cleanupTplDrag() {
+                if (!tplDragState) return;
+                if (tplDragState.timer) {
+                    clearTimeout(tplDragState.timer);
+                    tplDragState.timer = null;
+                }
+                if (tplDragState.cards) {
+                    tplDragState.cards.forEach((el) => {
+                        el.classList.remove('dragging');
+                        el.style.transform = '';
+                    });
+                } else if (tplDragState.cardEl) {
+                    tplDragState.cardEl.classList.remove('dragging');
+                    tplDragState.cardEl.style.transform = '';
+                }
+                templateListEl.classList.remove('is-dragging');
+                tplDragState = null;
+            }
+
+            function attachTemplateLongPressDrag(item, tplId) {
+                const startDragCandidate = (clientX, clientY, targetEl) => {
+                    if (targetEl.closest('.tpl-action-btn') || targetEl.closest('.tpl-del-btn')) return;
+                    cleanupTplDrag();
+                    tplDragState = {
+                        tplId,
+                        cardEl: item,
+                        startX: clientX,
+                        startY: clientY,
+                        dragging: false,
+                        cards: [],
+                        rects: [],
+                        startIdx: -1,
+                        targetIdx: -1,
+                        slotStep: 0,
+                        timer: setTimeout(() => {
+                            if (!tplDragState) return;
+                            const cards = Array.from(templateListEl.querySelectorAll('.tpl-item'));
+                            const startIdx = cards.indexOf(item);
+                            if (startIdx === -1) {
+                                cleanupTplDrag();
+                                return;
+                            }
+                            const rects = cards.map((el) => el.getBoundingClientRect());
+                            const slotStep = rects.length > 1
+                                ? rects[1].top - rects[0].top
+                                : rects[0].height + 6;
+
+                            tplDragState.dragging = true;
+                            tplDragState.cards = cards;
+                            tplDragState.rects = rects;
+                            tplDragState.startIdx = startIdx;
+                            tplDragState.targetIdx = startIdx;
+                            tplDragState.slotStep = slotStep;
+
+                            item.classList.add('dragging');
+                            item.style.transform = 'translateY(0px) scale(1.02)';
+                            templateListEl.classList.add('is-dragging');
+                            if (navigator.vibrate) {
+                                try { navigator.vibrate(15); } catch (e) {}
+                            }
+                        }, 280)
+                    };
+                };
+
+                const moveDragCandidate = (clientX, clientY, e) => {
+                    if (!tplDragState || tplDragState.tplId !== tplId) return;
+                    if (!tplDragState.dragging) {
+                        const dist = Math.hypot(clientX - tplDragState.startX, clientY - tplDragState.startY);
+                        if (dist > 10) {
+                            cleanupTplDrag();
+                        }
+                        return;
+                    }
+                    if (e && e.cancelable) e.preventDefault();
+
+                    const deltaY = clientY - tplDragState.startY;
+                    const { cards, rects, startIdx, slotStep } = tplDragState;
+                    tplDragState.cardEl.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+
+                    const draggedMidY = rects[startIdx].top + rects[startIdx].height / 2 + deltaY;
+                    let newIdx = startIdx;
+
+                    for (let i = 0; i < rects.length; i++) {
+                        if (i === startIdx) continue;
+                        const midY = rects[i].top + rects[i].height / 2;
+                        if (i < startIdx && draggedMidY < midY) {
+                            newIdx = Math.min(newIdx, i);
+                        } else if (i > startIdx && draggedMidY > midY) {
+                            newIdx = Math.max(newIdx, i);
+                        }
+                    }
+
+                    if (newIdx !== tplDragState.targetIdx) {
+                        tplDragState.targetIdx = newIdx;
+
+                        for (let i = 0; i < cards.length; i++) {
+                            if (i === startIdx) continue;
+                            let shift = 0;
+                            if (startIdx < newIdx && i > startIdx && i <= newIdx) {
+                                shift = -slotStep;
+                            } else if (startIdx > newIdx && i >= newIdx && i < startIdx) {
+                                shift = slotStep;
+                            }
+                            cards[i].style.transform = shift === 0 ? '' : `translateY(${shift}px)`;
+                        }
+                    }
+                };
+
+                const endDragCandidate = () => {
+                    if (!tplDragState || tplDragState.tplId !== tplId) return;
+                    const wasDragging = tplDragState.dragging;
+                    const { startIdx, targetIdx, cards } = tplDragState;
+
+                    if (wasDragging && targetIdx !== startIdx && startIdx >= 0 && targetIdx >= 0) {
+                        const tplIds = cards.map((el) => el.dataset.tplId).filter(Boolean);
+                        const [movedId] = tplIds.splice(startIdx, 1);
+                        tplIds.splice(targetIdx, 0, movedId);
+
+                        const tplMap = new Map();
+                        templates.forEach((t) => tplMap.set(t.id, t));
+                        templates = tplIds.map((id) => tplMap.get(id)).filter(Boolean);
+                        saveState();
+                        cleanupTplDrag();
+                        renderTemplates();
+                    } else {
+                        cleanupTplDrag();
+                    }
+
+                    if (wasDragging) {
+                        item.dataset.suppressClick = '1';
+                        setTimeout(() => {
+                            if (item && item.dataset) delete item.dataset.suppressClick;
+                        }, 180);
+                    }
+                };
+
+                item.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    const t = e.touches[0];
+                    startDragCandidate(t.clientX, t.clientY, e.target);
+                }, { passive: true });
+
+                item.addEventListener('touchmove', (e) => {
+                    if (e.touches.length !== 1) return;
+                    const t = e.touches[0];
+                    moveDragCandidate(t.clientX, t.clientY, e);
+                }, { passive: false });
+
+                item.addEventListener('touchend', endDragCandidate);
+                item.addEventListener('touchcancel', endDragCandidate);
+
+                item.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    startDragCandidate(e.clientX, e.clientY, e.target);
+                });
+                item.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    moveDragCandidate(e.clientX, e.clientY, e);
+                });
+                item.addEventListener('pointerup', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    endDragCandidate();
+                });
+                item.addEventListener('pointercancel', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    endDragCandidate();
+                });
+            }
+
+            function renderTemplates() {
+                templateListEl.innerHTML = '';
+                if (templates.length === 0) {
+                    templateListEl.innerHTML = '<p style="text-align:center;font-size:11px;color:#a8887b;margin:16px 0;">テンプレートはまだありません</p>';
+                    return;
+                }
+                templates.forEach((tpl) => {
+                    const qty = Math.max(1, Math.round(tpl.points / POINTS_PER_CANDY));
+                    const matched = tpl.typeIndex >= 0 && CANDY_TYPES[tpl.typeIndex] ? CANDY_TYPES[tpl.typeIndex] : null;
+                    const emoji = matched ? matched.emoji : '🎲';
+                    const bg = matched ? matched.color.light : '#fff0f5';
+
+                    const item = document.createElement('div');
+                    item.className = 'tpl-item';
+                    item.dataset.tplId = tpl.id;
+                    item.innerHTML = `
+                        <button type="button" class="tpl-use-area">
+                            <span class="tpl-emoji" style="background:${bg};">${emoji}</span>
+                            <div class="tpl-info">
+                                <div class="tpl-title">${escapeHtml(tpl.text)}</div>
+                                <div class="tpl-meta">${tpl.points}pt（飴${qty}個）</div>
+                            </div>
+                        </button>
+                        <button type="button" class="tpl-action-btn">編集</button>
+                        <button type="button" class="tpl-del-btn" aria-label="削除">✕</button>
+                    `;
+                    item.querySelector('.tpl-use-area').addEventListener('click', () => {
+                        if (item.dataset.suppressClick === '1') return;
+                        const candy = makeCandySpec(tpl.typeIndex >= 0 ? tpl.typeIndex : null);
+                        tasks.unshift({
+                            id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                            text: tpl.text,
+                            points: tpl.points,
+                            qty,
+                            completed: false,
+                            createdAt: Date.now(),
+                            candy
+                        });
+                        sfx.playAdd();
+                        saveState();
+                        switchTab('active');
+                        templateModal.classList.remove('open');
+                    });
+                    attachTemplateLongPressDrag(item, tpl.id);
+                    item.querySelector('.tpl-action-btn').addEventListener('click', () => {
+                        editingTemplateId = tpl.id;
+                        tplTitleInput.value = tpl.text;
+                        tplPointsSelect.value = String(tpl.points);
+                        tplCandySelect.value = String(tpl.typeIndex);
+                        tplForm.classList.add('open');
+                        tplTitleInput.focus();
+                    });
+                    item.querySelector('.tpl-del-btn').addEventListener('click', () => {
+                        templates = templates.filter((t) => t.id !== tpl.id);
+                        saveState();
+                        renderTemplates();
+                    });
+                    templateListEl.appendChild(item);
+                });
+            }
+
+            // ==========================================
+            // タスク操作 & お祝い
+            // ==========================================
+            function triggerCelebration() {
+                celebrateBottleNum.textContent = archiveCount + 1;
+                celebrateModal.classList.add('open');
+                launchConfetti();
+                sfx.playFanfare();
+            }
+
+            function checkBottleFull() {
+                if (bottleCandies.length >= BOTTLE_CAPACITY && !celebratedCurrentBottle) {
+                    celebratedCurrentBottle = true;
+                    saveState();
+                    updateBottleHUD();
+                    triggerCelebration();
+                }
+            }
+
+            function addTask() {
+                const text = taskInput.value.trim();
+                if (!text) return;
+                const qty = Math.max(1, Math.round(selectedPoints / POINTS_PER_CANDY));
+
+                if (editingTaskId) {
+                    const target = tasks.find((t) => t.id === editingTaskId);
+                    if (target) {
+                        target.text = text;
+                        target.points = selectedPoints;
+                        target.qty = qty;
+                        target.candy = sanitizeCandySpec(nextCandySpec);
+
+                        if (target.completed) {
+                            const matchedCandies = bottleCandies.filter((c) => c.taskId === target.id);
+                            const dateLabel = matchedCandies[0]?.dateLabel || formatNowShort();
+                            matchedCandies.forEach((c) => {
+                                c.taskText = text;
+                                c.taskPoints = selectedPoints;
+                                c.typeId = target.candy.typeId;
+                                c.emoji = target.candy.emoji;
+                                c.color = { ...target.candy.color };
+                            });
+
+                            if (qty < matchedCandies.length) {
+                                let toRemove = matchedCandies.length - qty;
+                                bottleCandies = bottleCandies.filter((c) => {
+                                    if (c.taskId === target.id && toRemove > 0) {
+                                        toRemove--;
+                                        return false;
+                                    }
+                                    return true;
+                                });
+                                wakeAllCandies();
+                                if (bottleCandies.length < BOTTLE_CAPACITY) {
+                                    celebratedCurrentBottle = false;
+                                }
+                            } else if (qty > matchedCandies.length) {
+                                const toAdd = qty - matchedCandies.length;
+                                for (let i = 0; i < toAdd; i++) {
+                                    setTimeout(() => {
+                                        const candy = createPhysicsCandy(target.candy, target.text, selectedPoints, dateLabel, target.id);
+                                        bottleCandies.push(candy);
+                                        saveState();
+                                        updateBottleHUD();
+                                        if (i === toAdd - 1) checkBottleFull();
+                                    }, i * 140);
+                                }
+                            }
+                        }
+
+                        sfx.playAdd();
+                        saveState();
+                        renderTasks();
+                    }
+                    closeAddDrawer();
+                    return;
+                }
+
+                tasks.unshift({
+                    id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    text,
+                    points: selectedPoints,
+                    qty,
+                    completed: false,
+                    createdAt: Date.now(),
+                    candy: sanitizeCandySpec(nextCandySpec)
+                });
+
+                taskInput.value = '';
+                selectedPoints = 5;
+                nextCandySpec = pickerIndex === -1 ? makeCandySpec() : makeCandySpec(pickerIndex);
+                renderNextCandyPreview();
+                sfx.playAdd();
+
+                if (currentTab !== 'active') {
+                    switchTab('active');
+                } else {
+                    saveState();
+                    renderTasks();
+                }
+                taskInput.focus();
+            }
+
+            function undoTask(taskId) {
+                const task = tasks.find((t) => t.id === taskId);
+                if (!task || !task.completed) return;
+
+                task.completed = false;
+                bottleCandies = bottleCandies.filter((c) => c.taskId !== taskId);
+                wakeAllCandies();
+                if (bottleCandies.length < BOTTLE_CAPACITY) {
+                    celebratedCurrentBottle = false;
+                }
+                sfx.playSparkleDrop(0.35);
+                saveState();
+                renderTasks();
+            }
+
+            function completeTask(taskId, cardEl) {
+                const task = tasks.find((t) => t.id === taskId);
+                if (!task || task.completed) return;
+
+                sfx.playComplete();
+                cardEl.classList.add('completing');
+                const dateLabel = formatNowShort();
+                const points = task.points || 5;
+                const qty = Math.max(1, Math.round(points / POINTS_PER_CANDY));
+
+                setTimeout(() => {
+                    task.completed = true;
+                    saveState();
+                    renderTasks();
+
+                    for (let i = 0; i < qty; i++) {
+                        setTimeout(() => {
+                            const candy = createPhysicsCandy(task.candy, task.text, points, dateLabel, task.id);
+                            bottleCandies.push(candy);
+                            saveState();
+                            updateBottleHUD();
+                            if (i === qty - 1) checkBottleFull();
+                        }, i * 140);
+                    }
+                }, 280);
+            }
+
+            function switchTab(tab) {
+                currentTab = tab;
+                tabActiveBtn.classList.toggle('active', tab === 'active');
+                tabDoneBtn.classList.toggle('active', tab === 'done');
+                renderTasks();
+            }
+
+            // ==========================================
+            // イベント登録
+            // ==========================================
+            document.querySelectorAll('.keep-focus').forEach((el) => {
+                el.addEventListener('pointerdown', (e) => e.preventDefault());
+                el.addEventListener('mousedown', (e) => e.preventDefault());
+            });
+
+            openAddDrawerBtn.addEventListener('click', openAddDrawer);
+            closeAddDrawerBtn.addEventListener('click', closeAddDrawer);
+            addDrawerBackdrop.addEventListener('click', (e) => {
+                if (e.target === addDrawerBackdrop) closeAddDrawer();
+            });
+
+            addTaskBtn.addEventListener('click', addTask);
+            taskInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTask();
+                }
+            });
+
+            qtyMinusBtn.addEventListener('click', () => {
+                if (selectedPoints > MIN_TASK_POINTS) {
+                    selectedPoints -= POINTS_PER_CANDY;
+                    syncPointsUI();
+                    sfx.playSparkleDrop(0.25);
+                }
+            });
+            qtyPlusBtn.addEventListener('click', () => {
+                if (selectedPoints < MAX_TASK_POINTS) {
+                    selectedPoints += POINTS_PER_CANDY;
+                    syncPointsUI();
+                    sfx.playSparkleDrop(0.35);
+                }
+            });
+            ptChips.forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    selectedPoints = Number(chip.dataset.points);
+                    syncPointsUI();
+                    sfx.playSparkleDrop(0.35);
+                });
+            });
+            candyOptBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    pickerIndex = Number(btn.dataset.typeIndex);
+                    nextCandySpec = pickerIndex === -1 ? makeCandySpec() : makeCandySpec(pickerIndex);
+                    renderNextCandyPreview();
+                    sfx.playSparkleDrop(0.4);
+                });
+            });
+
+            // バックアップモーダルイベント
+            backupBtn.addEventListener('click', () => {
+                backupTextarea.value = serializeState();
+                backupStatus.textContent = '';
+                backupModal.classList.add('open');
+            });
+            closeBackupBtn.addEventListener('click', () => {
+                backupModal.classList.remove('open');
+            });
+            backupModal.addEventListener('click', (e) => {
+                if (e.target === backupModal) backupModal.classList.remove('open');
+            });
+            copyBackupBtn.addEventListener('click', () => {
+                try {
+                    backupTextarea.focus();
+                    backupTextarea.select();
+                    backupTextarea.setSelectionRange(0, backupTextarea.value.length);
+                    const ok = document.execCommand('copy');
+                    backupStatus.textContent = ok ? 'コピーしました！' : '選択してコピーしてください';
+                } catch (e) {
+                    backupStatus.textContent = '選択してコピーしてください';
+                }
+            });
+            restoreBackupBtn.addEventListener('click', () => {
+                const raw = backupTextarea.value.trim();
+                if (!raw) {
+                    backupStatus.textContent = 'データを貼り付けてください';
+                    return;
+                }
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (applyStateObject(parsed)) {
+                        saveState();
+                        resizeCanvas();
+                        updateSoundUI();
+                        renderTasks();
+                        backupStatus.textContent = '復元しました！';
+                        sfx.playAdd();
+                    } else {
+                        backupStatus.textContent = '形式が正しくありません';
+                    }
+                } catch (e) {
+                    backupStatus.textContent = '読み込みに失敗しました';
+                }
+            });
+
+            // テンプレートモーダルイベント
+            openTemplateBtn.addEventListener('click', () => {
+                tplForm.classList.remove('open');
+                editingTemplateId = null;
+                renderTemplates();
+                templateModal.classList.add('open');
+            });
+            closeTemplateBtn.addEventListener('click', () => {
+                templateModal.classList.remove('open');
+            });
+            templateModal.addEventListener('click', (e) => {
+                if (e.target === templateModal) templateModal.classList.remove('open');
+            });
+            newTplBtn.addEventListener('click', () => {
+                editingTemplateId = null;
+                tplTitleInput.value = '';
+                tplPointsSelect.value = '5';
+                tplCandySelect.value = '-1';
+                tplForm.classList.add('open');
+                tplTitleInput.focus();
+            });
+            tplCancelBtn.addEventListener('click', () => {
+                tplForm.classList.remove('open');
+                editingTemplateId = null;
+            });
+            tplSaveBtn.addEventListener('click', () => {
+                const text = tplTitleInput.value.trim();
+                if (!text) return;
+                const points = Number(tplPointsSelect.value) || 5;
+                const typeIndex = Number(tplCandySelect.value);
+                if (editingTemplateId) {
+                    const target = templates.find((t) => t.id === editingTemplateId);
+                    if (target) {
+                        target.text = text;
+                        target.points = points;
+                        target.typeIndex = typeIndex;
+                    }
+                } else {
+                    templates.push({
+                        id: 'tpl_' + Date.now(),
+                        text,
+                        points,
+                        typeIndex
+                    });
+                }
+                tplForm.classList.remove('open');
+                editingTemplateId = null;
+                saveState();
+                renderTemplates();
+                sfx.playAdd();
+            });
+
+            tabActiveBtn.addEventListener('click', () => switchTab('active'));
+            tabDoneBtn.addEventListener('click', () => switchTab('done'));
+            viewCelebrateBtn.addEventListener('click', triggerCelebration);
+
+            soundToggleBtn.addEventListener('click', () => {
+                sfx.enabled = !sfx.enabled;
+                updateSoundUI();
+                saveState();
+                if (sfx.enabled) sfx.playSparkleDrop(0.5);
+            });
+
+            newBottleBtn.addEventListener('click', () => {
+                archiveCount++;
+                bottleCandies = [];
+                celebratedCurrentBottle = false;
+                saveState();
+                updateBottleHUD();
+                celebrateModal.classList.remove('open');
+                sfx.playAdd();
+            });
+            keepViewingBtn.addEventListener('click', () => {
+                celebrateModal.classList.remove('open');
+            });
+
+            clearBottleBtn.addEventListener('click', () => {
+                if (bottleCandies.length === 0) return;
+                confirmModal.classList.add('open');
+            });
+            modalCancel.addEventListener('click', () => {
+                confirmModal.classList.remove('open');
+            });
+            modalConfirm.addEventListener('click', () => {
+                bottleCandies = [];
+                celebratedCurrentBottle = false;
+                saveState();
+                updateBottleHUD();
+                confirmModal.classList.remove('open');
+            });
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                resizeConfetti();
+            });
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => resizeCanvas());
+                ro.observe(wrapper);
+            }
+
+            // 初期化開始
+            loadState();
+            resizeCanvas();
+            resizeConfetti();
+            renderNextCandyPreview();
+            updateSoundUI();
+            renderTasks();
+            animate();
+        });
+    </script>
+</body>
+</html>
