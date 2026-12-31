@@ -284,7 +284,52 @@
             z-index: 2;
             cursor: pointer;
         }
-
+        .bottle-switcher {
+            position: absolute;
+            top: 6px;
+            left: 4px;
+            z-index: 6;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--border-soft);
+            box-shadow: 0 2px 6px rgba(227, 93, 137, 0.12);
+        }
+        .bottle-dot-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: transparent;
+            color: #9e7c6e;
+            font-size: 9.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .bottle-dot-btn .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #e6c6d0;
+        }
+        .bottle-dot-btn.active {
+            background: #fff0f5;
+            color: var(--accent-rose);
+        }
+        .bottle-dot-btn.active .dot {
+            background: var(--accent-rose);
+        }
+        .canvas-wrapper.switching {
+            animation: bottleSlideIn 0.24s ease;
+        }
+        @keyframes bottleSlideIn {
+            0% { opacity: 0.45; transform: translateX(10px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
         /* キャンディ詳細ツールチップ */
         .candy-tooltip {
             position: absolute;
@@ -828,6 +873,7 @@
         .candy-opt-btn[data-type-index="2"].active { background: #fff0f6; border-color: #e57da3; color: #b3426d; box-shadow: 0 0 0 1.5px rgba(229, 125, 163, 0.28); }
         .candy-opt-btn[data-type-index="3"].active { background: #fef9e6; border-color: #e5bc4e; color: #9c7412; box-shadow: 0 0 0 1.5px rgba(229, 188, 78, 0.28); }
         .candy-opt-btn[data-type-index="4"].active { background: #ecfbf5; border-color: #6bc4a2; color: #2f7a5d; box-shadow: 0 0 0 1.5px rgba(107, 196, 162, 0.28); }
+        .candy-opt-btn[data-type-index="5"].active { background: #eef7ff; border-color: #8cc4f0; color: #3a75a8; box-shadow: 0 0 0 1.5px rgba(140, 196, 240, 0.3); }
 
         .candy-mini-icon {
             font-size: 16px;
@@ -1180,6 +1226,14 @@
                     <div id="tooltip-meta" class="tooltip-head">5pt</div>
                     <p id="tooltip-text" class="tooltip-body"></p>
                 </div>
+                <div class="bottle-switcher" role="tablist" aria-label="ボトル切り替え">
+                    <button id="switch-bottle-a" class="bottle-dot-btn active" type="button" role="tab" aria-selected="true">
+                        <span class="dot"></span><span>ボトルA</span>
+                    </button>
+                    <button id="switch-bottle-b" class="bottle-dot-btn" type="button" role="tab" aria-selected="false">
+                        <span class="dot"></span><span>ボトルB</span>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -1223,19 +1277,6 @@
                 </button>
             </div>
         </section>
-    </div>
-
-    <!-- 達成成果書き出しモーダル -->
-    <div id="export-modal" class="modal-backdrop">
-        <div class="modal-card" style="text-align:left;">
-            <div class="template-head">
-                <h2 class="modal-title" style="margin:0;">達成成果の書き出し</h2>
-                <button id="close-export-btn" class="close-drawer-btn" type="button">閉じる</button>
-            </div>
-            <textarea id="export-textarea" class="export-textarea" readonly></textarea>
-            <div id="export-status" class="export-status"></div>
-            <button id="copy-export-btn" class="btn-primary" type="button">テキストをコピー</button>
-        </div>
     </div>
 
     <!-- 上部固定タスク追加／編集ドロワー -->
@@ -1283,14 +1324,10 @@
             <div class="candy-picker-row">
                 <div class="candy-picker-head">
                     <span class="candy-picker-label">つぎのキャンディ（タップで選択）</span>
-                    <span id="next-candy-selected" class="candy-selected-badge">ランダム</span>
+                    <span id="next-candy-selected" class="candy-selected-badge">🌕 まる飴</span>
                 </div>
                 <div class="candy-options-grid">
-                    <button type="button" data-type-index="-1" class="candy-opt-btn keep-focus active">
-                        <span class="candy-mini-icon">🎲</span>
-                        <span class="candy-opt-name">ランダム</span>
-                    </button>
-                    <button type="button" data-type-index="0" class="candy-opt-btn keep-focus">
+                    <button type="button" data-type-index="0" class="candy-opt-btn keep-focus active">
                         <span class="candy-mini-icon">🌕</span>
                         <span class="candy-opt-name">まる飴</span>
                     </button>
@@ -1310,8 +1347,25 @@
                         <span class="candy-mini-icon">🍭</span>
                         <span class="candy-opt-name">マーブル</span>
                     </button>
+                    <button type="button" data-type-index="5" class="candy-opt-btn keep-focus">
+                        <span class="candy-mini-icon">❄</span>
+                        <span class="candy-opt-name">金平糖</span>
+                    </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 達成成果書き出しモーダル -->
+    <div id="export-modal" class="modal-backdrop">
+        <div class="modal-card" style="text-align:left;">
+            <div class="template-head">
+                <h2 class="modal-title" style="margin:0;">達成成果を書き出す</h2>
+                <button id="close-export-btn" class="close-drawer-btn" type="button">閉じる</button>
+            </div>
+            <textarea id="export-textarea" class="export-textarea" readonly></textarea>
+            <div id="export-status" class="export-status"></div>
+            <button id="copy-export-btn" class="btn-primary" type="button">テキストをコピー</button>
         </div>
     </div>
 
@@ -1340,12 +1394,12 @@
                         <option value="50">50pt（10個）</option>
                     </select>
                     <select id="tpl-candy-select" class="tpl-select" aria-label="キャンディ種類">
-                        <option value="-1">🎲 ランダム</option>
                         <option value="0">🌕 まる飴</option>
                         <option value="1">🍬 ドロップ</option>
                         <option value="2">🩷 ハート飴</option>
                         <option value="3">⭐ スター飴</option>
                         <option value="4">🍭 マーブル</option>
+                        <option value="5">❄ 金平糖</option>
                     </select>
                 </div>
                 <div class="modal-actions-row">
@@ -1388,12 +1442,12 @@
                         <option value="50">50pt（10個）</option>
                     </select>
                     <select id="def-candy-select" class="tpl-select" aria-label="キャンディ種類">
-                        <option value="-1">🎲 ランダム</option>
                         <option value="0">🌕 まる飴</option>
                         <option value="1">🍬 ドロップ</option>
                         <option value="2">🩷 ハート飴</option>
                         <option value="3">⭐ スター飴</option>
                         <option value="4">🍭 マーブル</option>
+                        <option value="5">❄ 金平糖</option>
                     </select>
                 </div>
                 <div class="modal-actions-row">
@@ -1458,11 +1512,12 @@
             const COOKIE_DAYS = 30;
 
             const CANDY_TYPES = [
-                { typeId: 'round', name: 'まる飴', emoji: '🌕', color: { main: '#EAD8DC', light: '#FAF1F3', dark: '#CBB1B7' } },
-                { typeId: 'wrapped', name: 'ドロップ', emoji: '🍬', color: { main: '#FFCFA3', light: '#FFF0DF', dark: '#E6A975' } },
-                { typeId: 'heart', name: 'ハート飴', emoji: '🩷', color: { main: '#F7A8C4', light: '#FFE4EE', dark: '#E0779C' } },
-                { typeId: 'star', name: 'スター飴', emoji: '⭐', color: { main: '#FDE68A', light: '#FEF7D1', dark: '#E0BC53' } },
-                { typeId: 'marble', name: 'マーブル', emoji: '🍭', color: { main: '#A8E6CF', light: '#E3FAF1', dark: '#6BC4A2' } }
+                { typeId: 'round', name: 'まる飴', emoji: '🌕', color: { main: '#ffeff7', light: '#fff9fc', dark: '#e6c5d5' } },
+                { typeId: 'wrapped', name: 'ドロップ', emoji: '🍬', color: { main: '#ffd8b2', light: '#fff0e0', dark: '#d9a77e' } },
+                { typeId: 'heart', name: 'ハート飴', emoji: '🩷', color: { main: '#ffcce5', light: '#ffe6f2', dark: '#e09fbf' } },
+                { typeId: 'star', name: 'スター飴', emoji: '⭐', color: { main: '#ffffcc', light: '#ffffeb', dark: '#e0e09f' } },
+                { typeId: 'marble', name: 'マーブル', emoji: '🍭', color: { main: '#e8ffd1', light: '#f4ffe8', dark: '#b9d99e' } },
+                { typeId: 'konpeito', name: '金平糖', emoji: '❄', color: { main: '#e0f4ff', light: '#f5fbff', dark: '#9ec5e6' } }
             ];
 
             const DEFAULT_TEMPLATES = [
@@ -1603,6 +1658,11 @@
             // ==========================================
             // 状態管理 & 二重保存
             // ==========================================
+            let activeBottleKey = 'A';
+            let bottles = {
+                A: { tasks: [], bottleCandies: [] },
+                B: { tasks: [], bottleCandies: [] }
+            };
             let tasks = [];
             let bottleCandies = [];
             let templates = [];
@@ -1612,23 +1672,41 @@
             let celebratedCurrentBottle = false;
             let currentTab = 'active';
             let selectedPoints = 5;
-            let pickerIndex = -1;
-            let nextCandySpec = makeCandySpec();
+            let pickerIndex = 0;
+            let nextCandySpec = makeCandySpec(0);
             let editingTaskId = null;
             let editingTemplateId = null;
             let editingDefaultId = null;
 
-            function sanitizeCandySpec(raw) {
-                if (!raw || typeof raw !== 'object') return makeCandySpec();
-                const typeId = typeof raw.typeId === 'string' ? raw.typeId : 'round';
-                const matched = CANDY_TYPES.find((t) => t.typeId === typeId) || CANDY_TYPES[0];
-                return {
-                    typeId: matched.typeId,
-                    typeName: matched.name,
-                    emoji: matched.emoji,
-                    color: { ...matched.color },
-                    radius: CANDY_RADIUS
+            function syncActiveBottleToStore() {
+                bottles[activeBottleKey] = {
+                    tasks,
+                    bottleCandies
                 };
+            }
+
+            function loadBottleFromStore(key) {
+                const target = bottles[key] || bottles.A;
+                activeBottleKey = key === 'B' ? 'B' : 'A';
+                tasks = target.tasks;
+                bottleCandies = target.bottleCandies;
+            }
+
+            function switchBottle(nextKey) {
+                const key = nextKey === 'B' ? 'B' : 'A';
+                if (key === activeBottleKey) return;
+                syncActiveBottleToStore();
+                loadBottleFromStore(key);
+                hoveredCandy = null;
+                if (tooltip) tooltip.classList.remove('show');
+                wrapper.classList.remove('switching');
+                void wrapper.offsetWidth;
+                wrapper.classList.add('switching');
+                saveState();
+                resizeCanvas();
+                renderTasks();
+                updateBottleSwitcherUI();
+                sfx.playSparkleDrop(0.35);
             }
 
             function sanitizeTask(raw) {
@@ -1681,7 +1759,7 @@
                     ? Math.min(MAX_TASK_POINTS, Math.round(ptRaw / 5) * 5)
                     : 5;
                 const idxRaw = Number(raw.typeIndex);
-                const typeIndex = Number.isInteger(idxRaw) && idxRaw >= -1 && idxRaw < CANDY_TYPES.length ? idxRaw : -1;
+                const typeIndex = Number.isInteger(idxRaw) && idxRaw >= 0 && idxRaw < CANDY_TYPES.length ? idxRaw : 0;
                 return {
                     id: typeof raw.id === 'string' ? raw.id : 'tpl_' + Math.random().toString(36).slice(2, 8),
                     text: raw.text.slice(0, 60),
@@ -1691,7 +1769,10 @@
             }
 
             function serializeState() {
+                syncActiveBottleToStore();
                 return JSON.stringify({
+                    activeBottleKey,
+                    bottles,
                     tasks,
                     bottleCandies,
                     templates,
@@ -1703,17 +1784,47 @@
                 });
             }
 
+            function sanitizeBottleSlot(raw, fallbackTasks = []) {
+                if (!raw || typeof raw !== 'object') {
+                    return {
+                        tasks: fallbackTasks,
+                        bottleCandies: []
+                    };
+                }
+                return {
+                    tasks: Array.isArray(raw.tasks) ? raw.tasks.map(sanitizeTask).filter(Boolean) : fallbackTasks,
+                    bottleCandies: Array.isArray(raw.bottleCandies) ? raw.bottleCandies.map(sanitizeBottleCandy).filter(Boolean) : []
+                };
+            }
+
             function applyStateObject(data) {
                 if (!data || typeof data !== 'object') return false;
-                tasks = Array.isArray(data.tasks) ? data.tasks.map(sanitizeTask).filter(Boolean) : [];
-                bottleCandies = Array.isArray(data.bottleCandies) ? data.bottleCandies.map(sanitizeBottleCandy).filter(Boolean) : [];
                 templates = Array.isArray(data.templates) ? data.templates.map(sanitizeTemplate).filter(Boolean) : DEFAULT_TEMPLATES.map((t) => ({ ...t }));
                 defaultTasks = Array.isArray(data.defaultTasks) && data.defaultTasks.length > 0
                     ? data.defaultTasks.map(sanitizeTemplate).filter(Boolean)
                     : INITIAL_DEFAULT_TASKS.map((t) => ({ ...t }));
-                archiveCount = Number.isFinite(data.archiveCount) ? Math.max(0, data.archiveCount) : 0;
-                bottleCount = Number.isFinite(data.bottleCount) && data.bottleCount >= 1 ? Math.floor(data.bottleCount) : archiveCount + 1;
-                celebratedCurrentBottle = Boolean(data.celebratedCurrentBottle);
+
+                const rootArchive = Number.isFinite(data.archiveCount) ? Math.max(0, data.archiveCount)
+                    : (data.bottles?.A && Number.isFinite(data.bottles.A.archiveCount) ? Math.max(0, data.bottles.A.archiveCount) : 0);
+                archiveCount = rootArchive;
+                bottleCount = Number.isFinite(data.bottleCount) && data.bottleCount >= 1
+                    ? Math.floor(data.bottleCount)
+                    : (data.bottles?.A && Number.isFinite(data.bottles.A.bottleCount) && data.bottles.A.bottleCount >= 1
+                        ? Math.floor(data.bottles.A.bottleCount)
+                        : archiveCount + 1);
+                celebratedCurrentBottle = typeof data.celebratedCurrentBottle === 'boolean'
+                    ? data.celebratedCurrentBottle
+                    : Boolean(data.bottles?.A?.celebratedCurrentBottle);
+
+                if (data.bottles && typeof data.bottles === 'object') {
+                    bottles.A = sanitizeBottleSlot(data.bottles.A, []);
+                    bottles.B = sanitizeBottleSlot(data.bottles.B, buildTasksFromDefaults(defaultTasks));
+                    loadBottleFromStore(data.activeBottleKey === 'B' ? 'B' : 'A');
+                } else {
+                    bottles.A = sanitizeBottleSlot(data, []);
+                    bottles.B = sanitizeBottleSlot(null, buildTasksFromDefaults(defaultTasks));
+                    loadBottleFromStore('A');
+                }
                 if (typeof data.soundEnabled === 'boolean') sfx.enabled = data.soundEnabled;
                 return true;
             }
@@ -1771,29 +1882,23 @@
 
                 templates = DEFAULT_TEMPLATES.map((t) => ({ ...t }));
                 defaultTasks = INITIAL_DEFAULT_TASKS.map((t) => ({ ...t }));
-                tasks = buildTasksFromDefaults(defaultTasks);
-                bottleCandies = [];
-                bottleCount = 1;
-                archiveCount = 0;
-                celebratedCurrentBottle = false;
+                bottles.A = sanitizeBottleSlot(null, buildTasksFromDefaults(defaultTasks));
+                bottles.B = sanitizeBottleSlot(null, buildTasksFromDefaults(defaultTasks));
+                loadBottleFromStore('A');
                 saveState();
             }
 
             function buildExportSummaryText() {
                 const count = bottleCandies.length;
                 const points = count * POINTS_PER_CANDY;
-                const doneTasks = tasks.filter((t) => t.completed);
+                const emojis = bottleCandies.map((c) => {
+                    const matched = CANDY_TYPES.find((t) => t.typeId === c.typeId);
+                    return matched ? matched.emoji : (c.emoji || '🍬');
+                }).join('');
                 const lines = [
-                    `🍭 キャンディボトル ${bottleCount}本目`,
-                    `達成: ${points}pt（飴${count}個） / 満タン達成: ${archiveCount}回`
+                    `\`キャンディボトル　${points}pt（飴${count}個）\``,
+                    `\`${emojis}\``
                 ];
-                if (doneTasks.length > 0) {
-                    doneTasks.forEach((t) => {
-                        lines.push(`・${t.text} (${t.points || 5}pt)`);
-                    });
-                } else {
-                    lines.push('・達成済みタスクはまだありません');
-                }
                 return lines.join('\n');
             }
 
@@ -1817,6 +1922,8 @@
             const bottleNumberBadge = document.getElementById('bottle-number-badge');
             const archiveCountEl = document.getElementById('archive-count');
             const fullAuraEl = document.getElementById('full-aura');
+            const switchBottleABtn = document.getElementById('switch-bottle-a');
+            const switchBottleBBtn = document.getElementById('switch-bottle-b');
             const exportBtn = document.getElementById('export-btn');
             const soundToggleBtn = document.getElementById('sound-toggle');
             const soundIconSvg = document.getElementById('sound-icon-svg');
@@ -2320,7 +2427,7 @@
                         ctx.strokeStyle = col.dark;
                         ctx.stroke();
                         ctx.beginPath();
-                        ctx.strokeStyle = col.main;
+                        ctx.strokeStyle = '#d1e8ff';
                         ctx.lineWidth = 3;
                         ctx.lineCap = 'round';
                         for (let t = 0; t < 14; t++) {
@@ -2330,6 +2437,25 @@
                             else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
                         }
                         ctx.stroke();
+                        break;
+                    case 'konpeito':
+                        ctx.beginPath();
+                        for (let i = 0; i < 16; i++) {
+                            const rad = i % 2 === 0 ? r * 1.02 : r * 0.62;
+                            const ang = (i * Math.PI) / 8;
+                            if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                        }
+                        ctx.closePath();
+                        ctx.fillStyle = col.main;
+                        ctx.fill();
+                        ctx.lineWidth = 1.6;
+                        ctx.strokeStyle = col.dark;
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(-r * 0.18, -r * 0.2, r * 0.16, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                        ctx.fill();
                         break;
                     default:
                         ctx.beginPath();
@@ -2511,6 +2637,7 @@
             }
 
             canvas.addEventListener('click', (e) => {
+                if (e.target.closest('.bottle-switcher')) return;
                 const rect = canvas.getBoundingClientRect();
                 const px = e.clientX - rect.left;
                 const py = e.clientY - rect.top;
@@ -2527,10 +2654,56 @@
                 }
             });
 
-            // ==========================================
-            // UI 更新
-            // ==========================================
+            // スワイプでボトルA / ボトルBを切り替え
+            let swipeStartX = 0;
+            let swipeStartY = 0;
+            wrapper.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                swipeStartX = e.touches[0].clientX;
+                swipeStartY = e.touches[0].clientY;
+            }, { passive: true });
+            wrapper.addEventListener('touchend', (e) => {
+                if (e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - swipeStartX;
+                const dy = e.changedTouches[0].clientY - swipeStartY;
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    if (dx < 0) switchBottle('B');
+                    else switchBottle('A');
+                }
+            }, { passive: true });
+
+            function updateBottleSwitcherUI() {
+                const isA = activeBottleKey === 'A';
+                if (switchBottleABtn) {
+                    switchBottleABtn.classList.toggle('active', isA);
+                    switchBottleABtn.setAttribute('aria-selected', String(isA));
+                }
+                if (switchBottleBBtn) {
+                    switchBottleBBtn.classList.toggle('active', !isA);
+                    switchBottleBBtn.setAttribute('aria-selected', String(!isA));
+                }
+            }
+
+            function sanitizeCandySpec(raw) {
+                if (!raw || typeof raw !== 'object') return makeCandySpec();
+                const typeId = typeof raw.typeId === 'string' ? raw.typeId : 'round';
+                const matched = CANDY_TYPES.find((t) => t.typeId === typeId) || CANDY_TYPES[0];
+                const col = raw.color && typeof raw.color === 'object' ? raw.color : matched.color;
+                return {
+                    typeId: matched.typeId,
+                    typeName: typeof raw.typeName === 'string' ? raw.typeName : matched.name,
+                    emoji: typeof raw.emoji === 'string' ? raw.emoji : matched.emoji,
+                    color: {
+                        main: typeof col.main === 'string' ? col.main : matched.color.main,
+                        light: typeof col.light === 'string' ? col.light : matched.color.light,
+                        dark: typeof col.dark === 'string' ? col.dark : matched.color.dark
+                    },
+                    radius: CANDY_RADIUS
+                };
+            }
+
             function updateSoundUI() {
+                if (!soundToggleBtn || !soundIconSvg) return;
                 soundToggleBtn.classList.toggle('muted', !sfx.enabled);
                 soundIconSvg.innerHTML = sfx.enabled
                     ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
@@ -2539,9 +2712,9 @@
 
             function syncPointsUI() {
                 const qty = Math.max(1, Math.round(selectedPoints / POINTS_PER_CANDY));
-                qtyValueEl.textContent = selectedPoints;
+                if (qtyValueEl) qtyValueEl.textContent = selectedPoints;
                 const emoji = nextCandySpec && nextCandySpec.emoji ? nextCandySpec.emoji : '🍬';
-                pointsPreviewEl.textContent = `→ ${emoji} ${qty}個`;
+                if (pointsPreviewEl) pointsPreviewEl.textContent = `→ ${emoji} ${qty}個`;
                 ptChips.forEach((chip) => {
                     chip.classList.toggle('active', Number(chip.dataset.points) === selectedPoints);
                 });
@@ -2552,20 +2725,20 @@
                     btn.classList.toggle('active', Number(btn.dataset.typeIndex) === pickerIndex);
                 });
                 const emoji = nextCandySpec && nextCandySpec.emoji ? nextCandySpec.emoji : '🍬';
-                nextCandySelected.textContent = pickerIndex === -1
-                    ? `ランダム（${emoji} ${nextCandySpec.typeName}）`
-                    : `${emoji} ${nextCandySpec.typeName}`;
+                if (nextCandySelected) {
+                    nextCandySelected.textContent = `${emoji} ${nextCandySpec.typeName}`;
+                }
                 syncPointsUI();
             }
 
             function openAddDrawer() {
                 editingTaskId = null;
-                drawerTitleText.textContent = 'あたらしいタスクを追加';
-                addTaskBtn.textContent = '追加する';
+                if (drawerTitleText) drawerTitleText.textContent = 'あたらしいタスクを追加';
+                if (addTaskBtn) addTaskBtn.textContent = '追加する';
                 taskInput.value = '';
                 selectedPoints = 5;
-                pickerIndex = -1;
-                nextCandySpec = makeCandySpec();
+                pickerIndex = 0;
+                nextCandySpec = makeCandySpec(0);
                 renderNextCandyPreview();
                 addDrawerBackdrop.classList.add('open');
                 setTimeout(() => taskInput.focus(), 80);
@@ -2574,13 +2747,13 @@
             function openEditDrawer(task) {
                 if (!task) return;
                 editingTaskId = task.id;
-                drawerTitleText.textContent = task.completed ? '達成済みタスクを編集' : 'タスクを編集';
-                addTaskBtn.textContent = '保存する';
+                if (drawerTitleText) drawerTitleText.textContent = 'タスクを編集';
+                if (addTaskBtn) addTaskBtn.textContent = '保存する';
                 taskInput.value = task.text || '';
                 selectedPoints = Math.min(MAX_TASK_POINTS, Math.max(MIN_TASK_POINTS, task.points || 5));
                 const idx = CANDY_TYPES.findIndex((t) => t.typeId === (task.candy && task.candy.typeId));
-                pickerIndex = idx >= 0 ? idx : -1;
-                nextCandySpec = task.candy ? sanitizeCandySpec(task.candy) : makeCandySpec();
+                pickerIndex = idx >= 0 ? idx : 0;
+                nextCandySpec = task.candy ? sanitizeCandySpec(task.candy) : makeCandySpec(pickerIndex);
                 renderNextCandyPreview();
                 addDrawerBackdrop.classList.add('open');
                 setTimeout(() => taskInput.focus(), 80);
@@ -2592,240 +2765,45 @@
                 addDrawerBackdrop.classList.remove('open');
             }
 
-            function updatePendingSummary() {
-                const activeTasks = tasks.filter((t) => !t.completed);
-                const currentPt = bottleCandies.length * POINTS_PER_CANDY;
-
-                if (activeTasks.length === 0) {
-                    let goalHtml = '';
-                    if (currentPt >= MAX_POINTS) {
-                        goalHtml = `<span class="pending-summary-highlight">🍭100pt 満タン達成🍬</span>`;
-                    } else {
-                        const remainPt = MAX_POINTS - currentPt;
-                        const remainCandies = Math.ceil(remainPt / POINTS_PER_CANDY);
-                        goalHtml = `${MAX_POINTS}ptまで<span class="pending-summary-highlight">あと<span class="pending-summary-num">${remainPt}</span>pt(${remainCandies}個)</span>`;
-                    }
-                    pendingSummaryEl.classList.add('empty');
-                    pendingSummaryEl.innerHTML = `<span class="pending-summary-line">未完了なし｜${goalHtml}</span>`;
-                    return;
-                }
-
-                const pendingPt = activeTasks.reduce((sum, t) => sum + (Number(t.points) || 5), 0);
-                const pendingCandies = Math.max(1, Math.round(pendingPt / POINTS_PER_CANDY));
-                const projectedPt = currentPt + pendingPt;
-
-                let goalHtml = '';
-                if (currentPt >= MAX_POINTS) {
-                    goalHtml = `<span class="pending-summary-highlight">🍭100pt 満タン達成🍬</span>`;
-                } else if (projectedPt >= MAX_POINTS) {
-                    goalHtml = `<span class="pending-summary-highlight">🍭達成して飴をためよう🍬</span>`;
-                } else {
-                    const remainPt = MAX_POINTS - projectedPt;
-                    const remainCandies = Math.ceil(remainPt / POINTS_PER_CANDY);
-                    goalHtml = `${MAX_POINTS}ptまで<span class="pending-summary-highlight">あと<span class="pending-summary-num">${remainPt}</span>pt(${remainCandies}個)</span>`;
-                }
-
-                pendingSummaryEl.classList.remove('empty');
-                pendingSummaryEl.innerHTML = `
-                    <span class="pending-summary-line">未完了が全部で<span class="pending-summary-num">${pendingPt}</span>pt(${pendingCandies}個)｜${goalHtml}</span>
-                `;
-            }
-
             function updateBottleHUD() {
                 const count = bottleCandies.length;
                 const points = count * POINTS_PER_CANDY;
                 const pct = Math.min(100, (points / MAX_POINTS) * 100);
                 const isFull = count >= BOTTLE_CAPACITY;
+                const isAlmost = points >= 80 && points < MAX_POINTS;
 
-                bottleCountEl.textContent = count;
-                bottlePointsEl.textContent = points;
-                bottleProgressEl.style.width = `${pct}%`;
-                if (almostBadgeEl) {
-                    almostBadgeEl.classList.toggle('show', points >= 85 && points < MAX_POINTS);
-                }
-                bottleNumberBadge.textContent = `${bottleCount}本目`;
-                archiveCountEl.textContent = archiveCount;
-                fullAuraEl.classList.toggle('active', isFull);
+                if (bottleCountEl) bottleCountEl.textContent = count;
+                if (bottlePointsEl) bottlePointsEl.textContent = points;
+                if (bottleProgressEl) bottleProgressEl.style.width = `${pct}%`;
+                if (bottleNumberBadge) bottleNumberBadge.textContent = `${bottleCount}本目`;
+                if (archiveCountEl) archiveCountEl.textContent = archiveCount;
+                if (fullAuraEl) fullAuraEl.classList.toggle('active', isFull);
+                if (almostBadgeEl) almostBadgeEl.classList.toggle('show', isAlmost);
+                updateBottleSwitcherUI();
                 updatePendingSummary();
             }
 
-            // ==========================================
-            // タスク長押しスライドで順番入れ替え
-            // ==========================================
-            let dragState = null;
-
-            function cleanupDrag() {
-                if (!dragState) return;
-                if (dragState.timer) {
-                    clearTimeout(dragState.timer);
-                    dragState.timer = null;
-                }
-                if (dragState.cards) {
-                    dragState.cards.forEach((el) => {
-                        el.classList.remove('dragging');
-                        el.style.transform = '';
-                    });
-                } else if (dragState.cardEl) {
-                    dragState.cardEl.classList.remove('dragging');
-                    dragState.cardEl.style.transform = '';
-                }
-                taskListEl.classList.remove('is-dragging');
-                dragState = null;
+            function triggerCelebration() {
+                if (celebrateModal) celebrateModal.classList.add('open');
+                launchConfetti();
+                sfx.playFanfare();
             }
 
-            function attachLongPressDrag(card, taskId) {
-                const startDragCandidate = (clientX, clientY, targetEl) => {
-                    if (targetEl.closest('.check-btn') || targetEl.closest('.del-btn') || targetEl.closest('.undo-btn')) return;
-                    cleanupDrag();
-                    dragState = {
-                        taskId,
-                        cardEl: card,
-                        startX: clientX,
-                        startY: clientY,
-                        dragging: false,
-                        cards: [],
-                        rects: [],
-                        startIdx: -1,
-                        targetIdx: -1,
-                        slotStep: 0,
-                        timer: setTimeout(() => {
-                            if (!dragState) return;
-                            const cards = Array.from(taskListEl.querySelectorAll('.task-card'));
-                            const startIdx = cards.indexOf(card);
-                            if (startIdx === -1) {
-                                cleanupDrag();
-                                return;
-                            }
-                            const rects = cards.map((el) => el.getBoundingClientRect());
-                            const slotStep = rects.length > 1
-                                ? rects[1].top - rects[0].top
-                                : rects[0].height + 6;
-
-                            dragState.dragging = true;
-                            dragState.cards = cards;
-                            dragState.rects = rects;
-                            dragState.startIdx = startIdx;
-                            dragState.targetIdx = startIdx;
-                            dragState.slotStep = slotStep;
-
-                            card.classList.add('dragging');
-                            card.style.transform = 'translateY(0px) scale(1.02)';
-                            taskListEl.classList.add('is-dragging');
-                            if (navigator.vibrate) {
-                                try { navigator.vibrate(15); } catch (e) {}
-                            }
-                        }, 280)
-                    };
-                };
-
-                const moveDragCandidate = (clientX, clientY, e) => {
-                    if (!dragState || dragState.taskId !== taskId) return;
-                    if (!dragState.dragging) {
-                        const dist = Math.hypot(clientX - dragState.startX, clientY - dragState.startY);
-                        if (dist > 10) {
-                            cleanupDrag();
-                        }
-                        return;
-                    }
-                    if (e && e.cancelable) e.preventDefault();
-
-                    const deltaY = clientY - dragState.startY;
-                    const { cards, rects, startIdx, slotStep } = dragState;
-                    dragState.cardEl.style.transform = `translateY(${deltaY}px) scale(1.02)`;
-
-                    const draggedMidY = rects[startIdx].top + rects[startIdx].height / 2 + deltaY;
-                    let newIdx = startIdx;
-
-                    for (let i = 0; i < rects.length; i++) {
-                        if (i === startIdx) continue;
-                        const midY = rects[i].top + rects[i].height / 2;
-                        if (i < startIdx && draggedMidY < midY) {
-                            newIdx = Math.min(newIdx, i);
-                        } else if (i > startIdx && draggedMidY > midY) {
-                            newIdx = Math.max(newIdx, i);
-                        }
-                    }
-
-                    if (newIdx !== dragState.targetIdx) {
-                        dragState.targetIdx = newIdx;
-
-                        for (let i = 0; i < cards.length; i++) {
-                            if (i === startIdx) continue;
-                            let shift = 0;
-                            if (startIdx < newIdx && i > startIdx && i <= newIdx) {
-                                shift = -slotStep;
-                            } else if (startIdx > newIdx && i >= newIdx && i < startIdx) {
-                                shift = slotStep;
-                            }
-                            cards[i].style.transform = shift === 0 ? '' : `translateY(${shift}px)`;
-                        }
-                    }
-                };
-
-                const endDragCandidate = () => {
-                    if (!dragState || dragState.taskId !== taskId) return;
-                    const wasDragging = dragState.dragging;
-                    const { startIdx, targetIdx, cards } = dragState;
-
-                    if (wasDragging && targetIdx !== startIdx && startIdx >= 0 && targetIdx >= 0) {
-                        const activeIds = cards.map((el) => el.dataset.taskId).filter(Boolean);
-                        const [movedId] = activeIds.splice(startIdx, 1);
-                        activeIds.splice(targetIdx, 0, movedId);
-
-                        const taskMap = new Map();
-                        tasks.forEach((t) => taskMap.set(t.id, t));
-                        const reorderedActive = activeIds.map((id) => taskMap.get(id)).filter(Boolean);
-                        const doneTasks = tasks.filter((t) => t.completed);
-                        tasks = [...reorderedActive, ...doneTasks];
-                        saveState();
-                        cleanupDrag();
-                        renderTasks();
-                    } else {
-                        cleanupDrag();
-                    }
-
-                    if (wasDragging) {
-                        card.dataset.suppressClick = '1';
-                        setTimeout(() => {
-                            if (card && card.dataset) delete card.dataset.suppressClick;
-                        }, 180);
-                    }
-                };
-
-                card.addEventListener('touchstart', (e) => {
-                    if (e.touches.length !== 1) return;
-                    const t = e.touches[0];
-                    startDragCandidate(t.clientX, t.clientY, e.target);
-                }, { passive: true });
-                card.addEventListener('touchmove', (e) => {
-                    if (e.touches.length !== 1) return;
-                    const t = e.touches[0];
-                    moveDragCandidate(t.clientX, t.clientY, e);
-                }, { passive: false });
-                card.addEventListener('touchend', endDragCandidate);
-                card.addEventListener('touchcancel', endDragCandidate);
-                card.addEventListener('pointerdown', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    startDragCandidate(e.clientX, e.clientY, e.target);
-                });
-                card.addEventListener('pointermove', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    moveDragCandidate(e.clientX, e.clientY, e);
-                });
-                card.addEventListener('pointerup', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    endDragCandidate();
-                });
-                card.addEventListener('pointercancel', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    endDragCandidate();
-                });
+            function checkBottleFull() {
+                if (bottleCandies.length >= BOTTLE_CAPACITY && !celebratedCurrentBottle) {
+                    celebratedCurrentBottle = true;
+                    saveState();
+                    updateBottleHUD();
+                    triggerCelebration();
+                }
             }
 
             function renderTasks() {
-                activeCountEl.textContent = tasks.filter((t) => !t.completed).length;
-                doneCountEl.textContent = tasks.filter((t) => t.completed).length;
+                if (activeCountEl) activeCountEl.textContent = tasks.filter((t) => !t.completed).length;
+                if (doneCountEl) doneCountEl.textContent = tasks.filter((t) => t.completed).length;
                 updateBottleHUD();
+
+                if (!taskListEl || !emptyStateEl || !emptyMsgEl) return;
 
                 const filtered = tasks.filter((t) => (currentTab === 'active' ? !t.completed : t.completed));
                 taskListEl.innerHTML = '';
@@ -2845,13 +2823,12 @@
                 filtered.forEach((task) => {
                     const card = document.createElement('div');
                     card.className = 'task-card';
-                    card.dataset.taskId = task.id;
                     const points = task.points || 5;
                     const qty = Math.max(1, Math.round(points / POINTS_PER_CANDY));
-                    const fixedCandy = sanitizeCandySpec(task.candy);
-                    const col = fixedCandy.color.main;
-                    const light = fixedCandy.color.light;
-                    const candyEmoji = fixedCandy.emoji;
+                    const matched = CANDY_TYPES.find((t) => t.typeId === task.candy?.typeId);
+                    const col = matched ? matched.color.main : (task.candy?.color?.main || '#ffeff7');
+                    const light = matched ? matched.color.light : (task.candy?.color?.light || '#fff9fc');
+                    const candyEmoji = matched ? matched.emoji : (task.candy?.emoji || '🌕');
 
                     if (!task.completed) {
                         card.innerHTML = `
@@ -2866,14 +2843,10 @@
                             e.stopPropagation();
                             completeTask(task.id, card);
                         });
-                        card.querySelector('.task-content').addEventListener('click', () => {
-                            if (card.dataset.suppressClick === '1') return;
-                            openEditDrawer(task);
-                        });
-                        attachLongPressDrag(card, task.id);
+                        card.querySelector('.task-content').addEventListener('click', () => openEditDrawer(task));
                     } else {
                         card.innerHTML = `
-                            <div class="done-badge" style="background:${light};">${candyEmoji}</div>
+                            <div class="done-badge">${candyEmoji}</div>
                             <div class="task-content editable">
                                 <p class="task-title done">${escapeHtml(task.text)}</p>
                                 <span class="task-meta">${candyEmoji} ${points}pt（飴${qty}個）</span>
@@ -2881,9 +2854,7 @@
                             <button class="undo-btn" type="button">戻す</button>
                             <button class="del-btn" type="button" aria-label="削除">✕</button>
                         `;
-                        card.querySelector('.task-content').addEventListener('click', () => {
-                            openEditDrawer(task);
-                        });
+                        card.querySelector('.task-content').addEventListener('click', () => openEditDrawer(task));
                         card.querySelector('.undo-btn').addEventListener('click', (e) => {
                             e.stopPropagation();
                             undoTask(task.id);
@@ -2901,178 +2872,8 @@
                 });
             }
 
-            // ==========================================
-            // テンプレート機能
-            // ==========================================
-            let tplDragState = null;
-
-            function cleanupTplDrag() {
-                if (!tplDragState) return;
-                if (tplDragState.timer) {
-                    clearTimeout(tplDragState.timer);
-                    tplDragState.timer = null;
-                }
-                if (tplDragState.cards) {
-                    tplDragState.cards.forEach((el) => {
-                        el.classList.remove('dragging');
-                        el.style.transform = '';
-                    });
-                } else if (tplDragState.cardEl) {
-                    tplDragState.cardEl.classList.remove('dragging');
-                    tplDragState.cardEl.style.transform = '';
-                }
-                templateListEl.classList.remove('is-dragging');
-                tplDragState = null;
-            }
-
-            function attachTemplateLongPressDrag(item, tplId) {
-                const startDragCandidate = (clientX, clientY, targetEl) => {
-                    if (targetEl.closest('.tpl-action-btn') || targetEl.closest('.tpl-del-btn')) return;
-                    cleanupTplDrag();
-                    tplDragState = {
-                        tplId,
-                        cardEl: item,
-                        startX: clientX,
-                        startY: clientY,
-                        dragging: false,
-                        cards: [],
-                        rects: [],
-                        startIdx: -1,
-                        targetIdx: -1,
-                        slotStep: 0,
-                        timer: setTimeout(() => {
-                            if (!tplDragState) return;
-                            const cards = Array.from(templateListEl.querySelectorAll('.tpl-item'));
-                            const startIdx = cards.indexOf(item);
-                            if (startIdx === -1) {
-                                cleanupTplDrag();
-                                return;
-                            }
-                            const rects = cards.map((el) => el.getBoundingClientRect());
-                            const slotStep = rects.length > 1
-                                ? rects[1].top - rects[0].top
-                                : rects[0].height + 6;
-
-                            tplDragState.dragging = true;
-                            tplDragState.cards = cards;
-                            tplDragState.rects = rects;
-                            tplDragState.startIdx = startIdx;
-                            tplDragState.targetIdx = startIdx;
-                            tplDragState.slotStep = slotStep;
-
-                            item.classList.add('dragging');
-                            item.style.transform = 'translateY(0px) scale(1.02)';
-                            templateListEl.classList.add('is-dragging');
-                            if (navigator.vibrate) {
-                                try { navigator.vibrate(15); } catch (e) {}
-                            }
-                        }, 280)
-                    };
-                };
-
-                const moveDragCandidate = (clientX, clientY, e) => {
-                    if (!tplDragState || tplDragState.tplId !== tplId) return;
-                    if (!tplDragState.dragging) {
-                        const dist = Math.hypot(clientX - tplDragState.startX, clientY - tplDragState.startY);
-                        if (dist > 10) {
-                            cleanupTplDrag();
-                        }
-                        return;
-                    }
-                    if (e && e.cancelable) e.preventDefault();
-
-                    const deltaY = clientY - tplDragState.startY;
-                    const { cards, rects, startIdx, slotStep } = tplDragState;
-                    tplDragState.cardEl.style.transform = `translateY(${deltaY}px) scale(1.02)`;
-
-                    const draggedMidY = rects[startIdx].top + rects[startIdx].height / 2 + deltaY;
-                    let newIdx = startIdx;
-
-                    for (let i = 0; i < rects.length; i++) {
-                        if (i === startIdx) continue;
-                        const midY = rects[i].top + rects[i].height / 2;
-                        if (i < startIdx && draggedMidY < midY) {
-                            newIdx = Math.min(newIdx, i);
-                        } else if (i > startIdx && draggedMidY > midY) {
-                            newIdx = Math.max(newIdx, i);
-                        }
-                    }
-
-                    if (newIdx !== tplDragState.targetIdx) {
-                        tplDragState.targetIdx = newIdx;
-
-                        for (let i = 0; i < cards.length; i++) {
-                            if (i === startIdx) continue;
-                            let shift = 0;
-                            if (startIdx < newIdx && i > startIdx && i <= newIdx) {
-                                shift = -slotStep;
-                            } else if (startIdx > newIdx && i >= newIdx && i < startIdx) {
-                                shift = slotStep;
-                            }
-                            cards[i].style.transform = shift === 0 ? '' : `translateY(${shift}px)`;
-                        }
-                    }
-                };
-
-                const endDragCandidate = () => {
-                    if (!tplDragState || tplDragState.tplId !== tplId) return;
-                    const wasDragging = tplDragState.dragging;
-                    const { startIdx, targetIdx, cards } = tplDragState;
-
-                    if (wasDragging && targetIdx !== startIdx && startIdx >= 0 && targetIdx >= 0) {
-                        const tplIds = cards.map((el) => el.dataset.tplId).filter(Boolean);
-                        const [movedId] = tplIds.splice(startIdx, 1);
-                        tplIds.splice(targetIdx, 0, movedId);
-
-                        const tplMap = new Map();
-                        templates.forEach((t) => tplMap.set(t.id, t));
-                        templates = tplIds.map((id) => tplMap.get(id)).filter(Boolean);
-                        saveState();
-                        cleanupTplDrag();
-                        renderTemplates();
-                    } else {
-                        cleanupTplDrag();
-                    }
-
-                    if (wasDragging) {
-                        item.dataset.suppressClick = '1';
-                        setTimeout(() => {
-                            if (item && item.dataset) delete item.dataset.suppressClick;
-                        }, 180);
-                    }
-                };
-
-                item.addEventListener('touchstart', (e) => {
-                    if (e.touches.length !== 1) return;
-                    const t = e.touches[0];
-                    startDragCandidate(t.clientX, t.clientY, e.target);
-                }, { passive: true });
-                item.addEventListener('touchmove', (e) => {
-                    if (e.touches.length !== 1) return;
-                    const t = e.touches[0];
-                    moveDragCandidate(t.clientX, t.clientY, e);
-                }, { passive: false });
-                item.addEventListener('touchend', endDragCandidate);
-                item.addEventListener('touchcancel', endDragCandidate);
-                item.addEventListener('pointerdown', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    startDragCandidate(e.clientX, e.clientY, e.target);
-                });
-                item.addEventListener('pointermove', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    moveDragCandidate(e.clientX, e.clientY, e);
-                });
-                item.addEventListener('pointerup', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    endDragCandidate();
-                });
-                item.addEventListener('pointercancel', (e) => {
-                    if (e.pointerType === 'touch') return;
-                    endDragCandidate();
-                });
-            }
-
             function renderTemplates() {
+                if (!templateListEl) return;
                 templateListEl.innerHTML = '';
                 if (templates.length === 0) {
                     templateListEl.innerHTML = '<p style="text-align:center;font-size:11px;color:#a8887b;margin:16px 0;">テンプレートはまだありません</p>';
@@ -3080,16 +2881,12 @@
                 }
                 templates.forEach((tpl) => {
                     const qty = Math.max(1, Math.round(tpl.points / POINTS_PER_CANDY));
-                    const matched = tpl.typeIndex >= 0 && CANDY_TYPES[tpl.typeIndex] ? CANDY_TYPES[tpl.typeIndex] : null;
-                    const emoji = matched ? matched.emoji : '🎲';
-                    const bg = matched ? matched.color.light : '#fff0f5';
-
+                    const typeObj = CANDY_TYPES[tpl.typeIndex] || CANDY_TYPES[0];
                     const item = document.createElement('div');
                     item.className = 'tpl-item';
-                    item.dataset.tplId = tpl.id;
                     item.innerHTML = `
                         <button type="button" class="tpl-use-area">
-                            <span class="tpl-emoji" style="background:${bg};">${emoji}</span>
+                            <span class="tpl-emoji">${typeObj.emoji}</span>
                             <div class="tpl-info">
                                 <div class="tpl-title">${escapeHtml(tpl.text)}</div>
                                 <div class="tpl-meta">${tpl.points}pt（飴${qty}個）</div>
@@ -3099,8 +2896,7 @@
                         <button type="button" class="tpl-del-btn" aria-label="削除">✕</button>
                     `;
                     item.querySelector('.tpl-use-area').addEventListener('click', () => {
-                        if (item.dataset.suppressClick === '1') return;
-                        const candy = makeCandySpec(tpl.typeIndex >= 0 ? tpl.typeIndex : null);
+                        const candy = makeCandySpec(tpl.typeIndex >= 0 ? tpl.typeIndex : 0);
                         tasks.unshift({
                             id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
                             text: tpl.text,
@@ -3115,12 +2911,11 @@
                         switchTab('active');
                         templateModal.classList.remove('open');
                     });
-                    attachTemplateLongPressDrag(item, tpl.id);
                     item.querySelector('.tpl-action-btn').addEventListener('click', () => {
                         editingTemplateId = tpl.id;
                         tplTitleInput.value = tpl.text;
                         tplPointsSelect.value = String(tpl.points);
-                        tplCandySelect.value = String(tpl.typeIndex);
+                        tplCandySelect.value = String(tpl.typeIndex >= 0 ? tpl.typeIndex : 0);
                         tplForm.classList.add('open');
                         tplTitleInput.focus();
                     });
@@ -3133,10 +2928,8 @@
                 });
             }
 
-            // ==========================================
-            // デフォルトタスクリスト編集機能
-            // ==========================================
             function renderDefaultTasks() {
+                if (!defaultTasksListEl) return;
                 defaultTasksListEl.innerHTML = '';
                 if (defaultTasks.length === 0) {
                     defaultTasksListEl.innerHTML = '<p style="text-align:center;font-size:11px;color:#a8887b;margin:16px 0;">デフォルトタスクはありません</p>';
@@ -3144,15 +2937,12 @@
                 }
                 defaultTasks.forEach((def) => {
                     const qty = Math.max(1, Math.round(def.points / POINTS_PER_CANDY));
-                    const matched = def.typeIndex >= 0 && CANDY_TYPES[def.typeIndex] ? CANDY_TYPES[def.typeIndex] : null;
-                    const emoji = matched ? matched.emoji : '🎲';
-                    const bg = matched ? matched.color.light : '#fff0f5';
-
+                    const typeObj = CANDY_TYPES[def.typeIndex] || CANDY_TYPES[0];
                     const item = document.createElement('div');
                     item.className = 'tpl-item';
                     item.innerHTML = `
                         <div class="tpl-use-area" style="cursor:default;">
-                            <span class="tpl-emoji" style="background:${bg};">${emoji}</span>
+                            <span class="tpl-emoji">${typeObj.emoji}</span>
                             <div class="tpl-info">
                                 <div class="tpl-title">${escapeHtml(def.text)}</div>
                                 <div class="tpl-meta">${def.points}pt（飴${qty}個）</div>
@@ -3165,7 +2955,7 @@
                         editingDefaultId = def.id;
                         defTitleInput.value = def.text;
                         defPointsSelect.value = String(def.points);
-                        defCandySelect.value = String(def.typeIndex);
+                        defCandySelect.value = String(def.typeIndex >= 0 ? def.typeIndex : 0);
                         defForm.classList.add('open');
                         defTitleInput.focus();
                     });
@@ -3178,21 +2968,37 @@
                 });
             }
 
-            // ==========================================
-            // タスク操作 & お祝い
-            // ==========================================
-            function triggerCelebration() {
-                celebrateModal.classList.add('open');
-                launchConfetti();
-                sfx.playFanfare();
-            }
+            function updatePendingSummary() {
+                if (!pendingSummaryEl) return;
+                const activeTasks = tasks.filter((t) => !t.completed);
+                const pendingPt = activeTasks.reduce((sum, t) => sum + (Number(t.points) || 5), 0);
+                const currentPt = bottleCandies.length * POINTS_PER_CANDY;
+                const projectedPt = currentPt + pendingPt;
 
-            function checkBottleFull() {
-                if (bottleCandies.length >= BOTTLE_CAPACITY && !celebratedCurrentBottle) {
-                    celebratedCurrentBottle = true;
-                    saveState();
-                    updateBottleHUD();
-                    triggerCelebration();
+                let statusHtml = '';
+                if (currentPt >= MAX_POINTS) {
+                    statusHtml = `<span class="pending-summary-highlight">🍭100pt 満タン達成🍬</span>`;
+                } else if (projectedPt >= MAX_POINTS) {
+                    statusHtml = `<span class="pending-summary-highlight">🍭達成して飴をためよう🍬</span>`;
+                } else {
+                    const remainPt = MAX_POINTS - projectedPt;
+                    const remainCandies = Math.ceil(remainPt / POINTS_PER_CANDY);
+                    statusHtml = `<span class="pending-summary-line">100ptまで あと<span class="pending-summary-num">${remainPt}</span>pt(${remainCandies}個)</span>`;
+                }
+
+                pendingSummaryEl.classList.remove('empty');
+                if (activeTasks.length === 0) {
+                    pendingSummaryEl.innerHTML = `
+                        <span class="pending-summary-line">未完了のタスクなし</span>
+                        <span aria-hidden="true" style="color:#e3b6c6;">｜</span>
+                        ${statusHtml}
+                    `;
+                } else {
+                    pendingSummaryEl.innerHTML = `
+                        <span class="pending-summary-line">未完了が全部で<span class="pending-summary-num">${pendingPt}</span>pt</span>
+                        <span aria-hidden="true" style="color:#e3b6c6;">｜</span>
+                        ${statusHtml}
+                    `;
                 }
             }
 
@@ -3267,7 +3073,7 @@
 
                 taskInput.value = '';
                 selectedPoints = 5;
-                nextCandySpec = pickerIndex === -1 ? makeCandySpec() : makeCandySpec(pickerIndex);
+                nextCandySpec = makeCandySpec(pickerIndex >= 0 ? pickerIndex : 0);
                 renderNextCandyPreview();
                 sfx.playAdd();
 
@@ -3338,6 +3144,14 @@
             });
 
             // 達成成果書き出しモーダル
+            if (switchBottleABtn) switchBottleABtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                switchBottle('A');
+            });
+            if (switchBottleBBtn) switchBottleBBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                switchBottle('B');
+            });
             exportBtn.addEventListener('click', () => {
                 exportTextarea.value = buildExportSummaryText();
                 exportStatus.textContent = '';
@@ -3417,7 +3231,7 @@
             candyOptBtns.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     pickerIndex = Number(btn.dataset.typeIndex);
-                    nextCandySpec = pickerIndex === -1 ? makeCandySpec() : makeCandySpec(pickerIndex);
+                    nextCandySpec = makeCandySpec(pickerIndex >= 0 ? pickerIndex : 0);
                     renderNextCandyPreview();
                     sfx.playSparkleDrop(0.4);
                 });
@@ -3438,7 +3252,7 @@
                 editingTemplateId = null;
                 tplTitleInput.value = '';
                 tplPointsSelect.value = '5';
-                tplCandySelect.value = '-1';
+                tplCandySelect.value = '0';
                 tplForm.classList.add('open');
                 tplTitleInput.focus();
             });
@@ -3484,7 +3298,7 @@
                 editingDefaultId = null;
                 defTitleInput.value = '';
                 defPointsSelect.value = '5';
-                defCandySelect.value = '-1';
+                defCandySelect.value = '0';
                 defForm.classList.add('open');
                 defTitleInput.focus();
             });
